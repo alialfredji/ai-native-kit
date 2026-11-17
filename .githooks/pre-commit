@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Commit-time checks (heavier than per-edit Claude hooks, lighter than CI).
+# Installed by `make setup` (git config core.hooksPath .githooks). Applies to humans AND agents.
+set -euo pipefail
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[[ -z "$staged" ]] && exit 0
+
+# 1. Frozen and generated paths (same list Claude's hook uses).
+while IFS= read -r pattern; do
+  [[ -z "$pattern" || "$pattern" == \#* ]] && continue
+  prefix="${pattern%\*\*}"
+  if echo "$staged" | grep -q "^${prefix}"; then
+    if [[ "$prefix" == src/generated/ ]] && [[ "${ALLOW_GENERATED:-}" == 1 ]]; then continue; fi
+    echo "pre-commit: '$prefix' is protected (.claude/protected-paths.txt)." >&2
+    echo "  generated: run 'make gen' then ALLOW_GENERATED=1 git commit" >&2
+    echo "  frozen: needs an intent.md and code-owner sign-off" >&2
+    exit 1
+  fi
+done < .claude/protected-paths.txt
+
+# 2. Credentials in the diff.
+if git diff --cached -U0 | grep -E '^\+' | grep -qE 'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|sk-ant-[A-Za-z0-9-]{20,}|(password|secret|token)\s*[:=]\s*["'"'"'][^"'"'"']{8,}'; then
+  echo "pre-commit: credential-like string in staged diff. Use a secret manager." >&2
+  exit 1
+fi
+if echo "$staged" | grep -qE '(^|/)\.env($|\.)|^secrets/'; then
+  echo "pre-commit: .env or secrets/ file staged." >&2
+  exit 1
+fi
+
+# 3. Lint changed JS.
+js=$(echo "$staged" | grep -E '\.mjs$' || true)
+[[ -n "$js" ]] && node scripts/lint.mjs $js >/dev/null
+exit 0

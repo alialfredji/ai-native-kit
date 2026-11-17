@@ -1,0 +1,11 @@
+node_modules/
+out/
+maintain/out/
+__pycache__/
+*.pyc
+.claude/state/
+.claude/settings.local.json
+.env
+.env.*
+secrets/
+.DS_Store

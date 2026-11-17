@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "WebFetch",
+      "Bash(curl:*)",
+      "Bash(wget:*)"
+    ],
+    "allow": [
+      "Bash(git:*)",
+      "Bash(make build)",
+      "Bash(make test)",
+      "Bash(make lint)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "allowManagedPermissionRulesOnly": true,
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "network": {
+      "allowedDomains": ["github.com", "*.githubusercontent.com", "registry.npmjs.org", "api.anthropic.com"]
+    },
+    "filesystem": {
+      "denyRead": ["~/.ssh", "~/.aws/credentials"]
+    }
+  },
+  "allowManagedHooksOnly": true,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "/Library/Application Support/ClaudeCode/hooks/production-gate.sh" }]
+      }
+    ]
+  },
+  "disableSideloadFlags": true,
+  "strictKnownMarketplaces": [],
+  "allowManagedMcpServersOnly": true,
+  "requiredMinimumVersion": "2.1.0"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "ai-native-sdlc",
+  "version": "0.1.0",
+  "description": "Starter repo implementing the AI-native SDLC loop: intent -> spec -> plan -> build -> test -> deploy -> maintain",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "make test",
+    "lint": "make lint",
+    "verify": "make verify"
+  }
+}

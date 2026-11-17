@@ -1,0 +1,29 @@
+# Continuous evals: gate changes to the agent configuration on eval pass rate.
+name: evals
+on:
+  pull_request:
+    paths: ['CLAUDE.md', 'REVIEW.md', '.claude/**', 'evals/**']
+  schedule:
+    - cron: '0 2 * * *'   # nightly: catch model/harness drift
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      EVAL_MIN_PASS_RATE: '0.8'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: git config --global user.email "evals@ci" && git config --global user.name "evals"
+      - name: run evals (claude -p per eval, checks via evals/check.sh)
+        run: ./evals/run.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: eval-results, path: out/evals }

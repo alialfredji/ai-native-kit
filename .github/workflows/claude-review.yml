@@ -1,0 +1,57 @@
+# AI in the PR review loop. Alternative: managed Code Review (admin enables it per repo; `@claude review`).
+# Model calls can be routed through Bedrock / Vertex / Foundry (see claude-code-action docs).
+name: claude-review
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: write        # fix loop pushes to the PR branch (never main: branch protection)
+  pull-requests: write
+  issues: write
+  id-token: write
+
+jobs:
+  review:
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Review PR #${{ github.event.pull_request.number }} following REVIEW.md exactly
+            (passes, severity, nit cap, exclusions, output format). Find the work item from the
+            `Work: NNNN` trailers and check the diff against intent/NNNN-*/spec.md and plan.md.
+            Post the review as a PR comment. Also write the severity tally line, exactly as in
+            REVIEW.md, to out/review-tally.txt.
+          claude_args: >-
+            --allowedTools "Read,Grep,Glob,Write(out/**),Bash(make policy),Bash(git diff:*),Bash(git log:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*)"
+      # Optional merge gate on severity. Findings never approve a PR; code owners still must.
+      - name: gate on Important findings
+        if: vars.GATE_ON_IMPORTANT == 'true'
+        run: |
+          tally=$(cat out/review-tally.txt 2>/dev/null || echo "Important=?")
+          echo "$tally"
+          echo "$tally" | grep -q "Important=0"
+
+  # Fix loop: tag @claude on any PR comment and it addresses it and pushes a fix to the PR branch.
+  respond:
+    if: >-
+      (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment') &&
+      contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: >-
+            --allowedTools "Read,Edit,Write,Grep,Glob,Bash(make:*),Bash(git:*),Bash(gh pr:*)"

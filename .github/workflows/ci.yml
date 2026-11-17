@@ -1,0 +1,51 @@
+# Heavy checks live here (not in per-edit hooks). Agent output always arrives as a PR; main is protected.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: make verify (evidence = literal toolchain output)
+        run: |
+          mkdir -p out
+          set -o pipefail
+          make verify 2>&1 | tee out/build.log
+      - name: maintain watcher unit tests
+        run: make maintain-test
+      - name: plan adherence (every commit in the PR)
+        if: github.event_name == 'pull_request'
+        run: node scripts/plan-drift.mjs --range "origin/${{ github.base_ref }}..HEAD"
+      - name: upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: build-log, path: out/build.log }
+
+  # Judgment step: read-only AI triage of a failed build, posted to the PR.
+  triage:
+    needs: verify
+    if: failure() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/download-artifact@v4
+        with: { name: build-log, path: out }
+      - run: npm i -g @anthropic-ai/claude-code
+      - run: ./scripts/triage-build.sh out/build.log
+      - name: comment on PR
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh pr comment ${{ github.event.pull_request.number }} --body-file out/triage.md

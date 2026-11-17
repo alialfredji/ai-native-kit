@@ -1,0 +1,23 @@
+{
+  "_generated": "by scripts/gen.mjs, do not edit",
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "auth": false,
+      "audit": false,
+      "fields": []
+    },
+    {
+      "method": "POST",
+      "path": "/orders",
+      "auth": true,
+      "audit": true,
+      "fields": [
+        "sku",
+        "quantity",
+        "note"
+      ]
+    }
+  ]
+}
