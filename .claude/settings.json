@@ -29,14 +29,17 @@
       "Bash(gh pr checks:*)",
       "Bash(gh pr diff:*)",
       "Bash(gh run view:*)",
-      "Bash(mkdir -p .claude/state)"
+      "Bash(make hooktest)",
+      "Bash(make handoff:*)",
+      "mcp__playwright",
+      "Bash(./scripts/test-lock.sh lock:*)"
     ],
     "ask": [
       "Bash(git push:*)",
       "Bash(gh pr create:*)",
       "Bash(gh pr merge:*)",
       "Bash(npm install:*)",
-      "Bash(rm .claude/state/test-lock)"
+      "Bash(./scripts/test-lock.sh unlock)"
     ],
     "deny": [
       "Read(./.env)",
@@ -46,35 +49,115 @@
       "Bash(wget:*)",
       "Bash(git push --force:*)",
       "Bash(git push origin main:*)",
-      "Bash(npm publish:*)"
+      "Bash(npm publish:*)",
+      "Edit(./.claude/hooks/**)",
+      "Write(./.claude/hooks/**)",
+      "Edit(./.claude/settings.json)",
+      "Write(./.claude/settings.json)",
+      "Edit(./.claude/settings.local.json)",
+      "Write(./.claude/settings.local.json)",
+      "Edit(./.claude/protected-paths.txt)",
+      "Write(./.claude/protected-paths.txt)",
+      "Edit(./.claude/guardrail-paths.txt)",
+      "Write(./.claude/guardrail-paths.txt)",
+      "Edit(./.claude/state/**)",
+      "Write(./.claude/state/**)",
+      "Edit(./.githooks/**)",
+      "Write(./.githooks/**)",
+      "Edit(./.github/workflows/**)",
+      "Write(./.github/workflows/**)",
+      "Edit(./.github/CODEOWNERS)",
+      "Write(./.github/CODEOWNERS)",
+      "Edit(./.mcp.json)",
+      "Write(./.mcp.json)",
+      "Edit(./REVIEW.md)",
+      "Write(./REVIEW.md)",
+      "Edit(./evals/**)",
+      "Write(./evals/**)",
+      "Edit(./managed-settings/**)",
+      "Write(./managed-settings/**)",
+      "Edit(./scripts/lint.mjs)",
+      "Write(./scripts/lint.mjs)",
+      "Edit(./scripts/check-endpoints.mjs)",
+      "Write(./scripts/check-endpoints.mjs)",
+      "Edit(./scripts/plan-drift.mjs)",
+      "Write(./scripts/plan-drift.mjs)",
+      "Edit(./scripts/verify-gate.mjs)",
+      "Write(./scripts/verify-gate.mjs)",
+      "Edit(./test/hooks/**)",
+      "Write(./test/hooks/**)",
+      "Bash(git commit --no-verify:*)",
+      "Bash(git push --no-verify:*)"
     ]
   },
   "hooks": {
     "SessionStart": [
-      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.mjs\"" }] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.mjs\""
+          }
+        ]
+      }
     ],
     "PreToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-paths.mjs\"" },
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-secrets.mjs\"" },
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/test-lock.mjs\"" }
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-paths.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-secrets.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/test-lock.mjs\""
+          }
         ]
       },
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/production-gate.mjs\"" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/production-gate.mjs\""
+          }
+        ]
       }
     ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-edit.mjs\"" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-edit.mjs\""
+          }
+        ]
       }
     ],
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify-before-done.mjs\"" }] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify-before-done.mjs\"",
+            "timeout": 180
+          }
+        ]
+      }
     ]
-  }
+  },
+  "enableAllProjectMcpServers": false,
+  "enabledMcpjsonServers": [
+    "playwright"
+  ]
 }

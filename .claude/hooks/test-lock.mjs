@@ -6,11 +6,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { input, relPath, block, PROJECT } from './lib.mjs';
 
+const data = input();
 const lockFile = join(PROJECT, '.claude/state/test-lock');
 if (!existsSync(lockFile)) process.exit(0);
 
 const locked = readFileSync(lockFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
-const file = relPath(input().tool_input?.file_path);
+const file = relPath(data.tool_input?.file_path);
 if (locked.includes(file)) {
   block(
     `${file} is the locked failing test for the current bug fix. Fix the code, not the test.`,

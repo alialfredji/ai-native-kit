@@ -4,7 +4,7 @@ SHELL := /bin/bash
 UNIT := $(shell find test/unit -name '*.test.mjs' 2>/dev/null)
 INTEG := $(shell find test/integration -name '*.test.mjs' 2>/dev/null)
 
-.PHONY: help setup build gen test itest lint policy verify maintain-test eval watch new status metrics worktree rollback triage
+.PHONY: help setup build gen test itest lint policy hooktest handoff verify maintain-test eval watch new status metrics worktree rollback triage
 
 help: ## list targets
 	@grep -E '^[a-z-]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -33,11 +33,13 @@ lint: ## lint + house rules
 policy: ## security policy checks (secure-api-review skill)
 	@./scripts/check-endpoints.sh
 
+hooktest: ## the guardrail hooks are software: test them
+	@node --test --test-reporter=spec $(shell find test/hooks -name '*.test.mjs')
+
 maintain-test: ## unit tests for the anomaly watcher
 	@python3 -m unittest discover -s maintain -p 'test_*.py' -q
 
-verify: build lint test itest policy ## everything; required before "done"
-	@mkdir -p .claude/state && date +%s > .claude/state/last-verify
+verify: build lint test itest policy hooktest ## everything; required before "done"
 	@echo "verify ok"
 
 eval: ## run agent evals (needs claude CLI + ANTHROPIC_API_KEY)
@@ -54,6 +56,9 @@ status: ## stage of every work item
 
 metrics: ## leading/lagging SDLC metrics from git history
 	@node scripts/metrics.mjs
+
+handoff: ## progress file for a work item: make handoff id=0002
+	@./scripts/handoff.sh "$(id)"
 
 worktree: ## parallel session: make worktree name=feature-x
 	@./scripts/worktree.sh "$(name)"

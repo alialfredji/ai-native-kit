@@ -15,11 +15,13 @@ Goal: turn a raw idea into a committed `intent.md` **in the originator's own wor
    - **Constraints**: deadlines, regulatory (GDPR, accessibility), frozen systems, budget.
    - **Success**: what number moves, by how much, by when?
    - **Unknowns**: what would change the answer?
-3. Create the file: `./scripts/new-work.sh <slug>` (prints the path), then fill it from `templates/intent.md`.
+3. Check words against `GLOSSARY.md`. A term that could mean two things becomes an open question
+   ("does 'cancel' include the refund?"), not an assumption.
+4. Create the file: `./scripts/new-work.sh <slug>` (prints the path), then fill it from `templates/intent.md`.
    - Problem section: quote the originator. Keep their words.
    - Open questions: list every unknown. Do not answer them yourself.
-4. Show the file. Ask "what did I get wrong?" Correct misunderstandings.
-5. Commit: `git add intent/NNNN-*/intent.md && git commit -m "intent(NNNN): <title>"`.
+5. Show the file. Ask "what did I get wrong?" Correct misunderstandings.
+6. Commit: `git add intent/NNNN-*/intent.md && git commit -m "intent(NNNN): <title>"`.
    Author and timestamp are the record. Status stays `draft` until the product owner sets `accepted`.
 
 ## Non-engineers

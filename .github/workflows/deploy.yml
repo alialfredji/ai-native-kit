@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: staging
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: make verify
       - run: echo "deploy ${{ github.ref_name }} to staging (wire to your platform)"
 
@@ -35,7 +35,7 @@ jobs:
     env:
       RELEASE_APPROVAL: ${{ github.run_id }}   # present only after environment approval
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: echo "deploy ${{ github.ref_name }} to production (wire to your platform)"
 
   rollback-rehearsal:
@@ -43,6 +43,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: staging
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0 }
       - run: make rollback env=staging

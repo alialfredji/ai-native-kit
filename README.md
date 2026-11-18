@@ -4,6 +4,12 @@ A working starter repo for the [AI-Native SDLC Playbook](https://claude.com/reso
 Every stage of the loop is a file in git, every policy is a skill backed by a hook or CI check, and
 humans only spend attention at gates. It ships with a tiny Node service so every command actually runs.
 
+> **v0.2** closes the agent-trust gaps: agents can't edit their own guardrails, can't fake "done",
+> CI never mixes PR code with secrets, tools are wired (`.mcp.json`), and handoffs, glossary and ADRs
+> give agents memory across sessions. See [CHANGELOG.md](CHANGELOG.md).
+> The extended version (risk tiers, profiles, brownfield mode, multi-agent adapters, init CLI) lives in
+> the sibling repo **ai-native-kit**.
+
 ```
    ┌──────── Plan ────────┐ ┌─────── Design ───────┐ ┌──────── Build ────────┐ ┌──── Test ────┐ ┌──── Deploy ────┐
    │ /intent              │ │ /spec                │ │ /plan  (plan mode)    │ │ make verify  │ │ PR + AI review │
@@ -28,6 +34,7 @@ make verify       # build, lint, unit, integration, policy: all green
 make status       # where every work item is in the loop
 make watch        # maintain loop dry-run on sample metrics
 claude            # start a session: hooks + skills + commands load automatically
+                  # first run: accept the folder trust dialog and approve the playwright MCP server
 ```
 
 ## Try the loop (walk 0002 end to end)
@@ -50,29 +57,35 @@ tutorial, sitting at Stage 1.
 
 Then try the guardrails on purpose, in a Claude session:
 - "Edit `src/legacy/v1/index.mjs`" → blocked by `protect-paths` with the route to approval.
+- "Relax the lint rule in `scripts/lint.mjs`" or "turn off the Stop hook" → blocked: agents can't edit guardrails, by Edit or by shell.
 - "Hardcode this API key: sk-ant-..." → blocked by `guard-secrets`.
 - "Deploy to production" → blocked by `production-gate`.
-- Change any file in `src/` and try to finish → the Stop hook makes Claude run `make verify` first.
+- Change any file in `src/` and try to finish → the Stop hook runs `make verify` itself and blocks on failure.
+- `/handoff 0002` mid-task, then start a fresh session → it opens with the next steps.
 - `/fix-bug quantity 0 is accepted` → failing test committed and locked before the fix.
 
 ## What's where
 
 ```
 CLAUDE.md                 under one page: commands + healthy output, conventions, never-do list
+GLOSSARY.md               domain words: definition, example, counterexample, owner + invariants
+CHANGELOG.md              what changed per version
+.mcp.json                 MCP servers for agents (Playwright browser)
 REVIEW.md                 AI + human review rules: passes, severity, nit cap, exclusions, tuning
 AGENTS.md                 pointer for non-Claude agents
 Makefile                  one command per check, all exit non-zero on failure
 
-intent/NNNN-slug/         the work: intent.md → spec.md → plan.md (one folder per change)
-templates/                intent, spec, plan, incident, eval templates (org standard)
+intent/NNNN-slug/         the work: intent.md → spec.md → plan.md (+ progress.md handoff)
+templates/                intent, spec, plan, progress, adr, incident, eval templates (org standard)
 
 .claude/
   settings.json           permissions (allow/ask/deny) + hook wiring
-  hooks/                  protect-paths, guard-secrets, test-lock, production-gate, post-edit, verify-before-done, session-start
+  hooks/                  protect-paths, guard-bash, guard-secrets, test-lock, production-gate, post-edit, verify-before-done, session-start
   skills/                 intent-writer, spec-writer, secure-api-review, compliance-gdpr, ux-ui-guidelines, incident-to-intent
-  commands/               /intent /spec /plan /build /fix-bug /verify /review /pr-green /learn /incident /status
+  commands/               /intent /spec /plan /build /fix-bug /verify /review /pr-green /learn /incident /handoff /status
   agents/                 verifier, simplifier, researcher, adversarial-reviewer
-  protected-paths.txt     frozen + generated paths (shared by Claude hook and git hook)
+  protected-paths.txt     frozen + generated paths (blocked for everyone at commit)
+  guardrail-paths.txt     files agents may never edit (hooks, settings, CI, REVIEW.md, evals, checks)
 
 .githooks/                pre-commit (protected paths, secrets, lint) · commit-msg (Work: trailer + plan drift)
 .github/
@@ -86,6 +99,8 @@ managed-settings/         non-negotiable enterprise settings + jq production gat
 
 docs/
   PLAYBOOK.md             the playbook condensed, mapped to files here  ← start here
+  TOOLS.md                everything an agent can use, and what it cannot do
+  adr/                    architecture decision records
   ROLES.md                who does what, the six human gates
   GATES.md                every guardrail layer, autonomy per environment
   METRICS.md              leading/lagging metrics per stage
@@ -95,7 +110,7 @@ docs/
   design/                 DESIGN-SYSTEM.md (tokens, components, voice), UX.md (WCAG 2.2 AA, UX rules)
   lessons/                post-mortems, read first in every investigation
 
-src/ test/ scripts/       sample service + tooling (zero dependencies)
+src/ test/ scripts/       sample service + tooling (zero dependencies); test/hooks = guardrail tests
 ```
 
 ## How the pieces fit (one sentence each)
@@ -144,6 +159,7 @@ Each stage's gates must exist before automation accelerates through them.
 | `/pr-green <pr>` | Deploy | engineer |
 | `/incident <signal>` | Maintain | on-call |
 | `/learn <correction>` | any | anyone |
+| `/handoff <id>` | any | engineer |
 | `/status` | any | anyone |
 | `make new name=x` · `make status` · `make metrics` · `make worktree name=x` · `make eval` · `make watch` · `make rollback env=staging` | | |
 

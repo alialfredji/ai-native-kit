@@ -5,6 +5,9 @@
 /REVIEW.md                      @your-org/tech-leads
 /.claude/                       @your-org/tech-leads
 /evals/                         @your-org/tech-leads
+/.mcp.json                      @your-org/platform
+/GLOSSARY.md                    @your-org/product-owners
+/docs/adr/                      @your-org/tech-leads
 # Policies and the skills generated from them: policy owners sign off
 /docs/policies/security.md      @your-org/security
 /.claude/skills/secure-api-review/  @your-org/security

@@ -16,9 +16,9 @@ jobs:
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 2 }
-      - run: npm install -g @anthropic-ai/claude-code
+      - run: npm install -g @anthropic-ai/claude-code@2.1.326
       - name: find accepted intents without a spec
         id: find
         run: |
@@ -34,7 +34,7 @@ jobs:
           for id in ${{ steps.find.outputs.ids }}; do
             claude -p "/spec $id" --allowedTools "Read,Grep,Glob,Write(intent/**)" --output-format text
           done
-      - uses: peter-evans/create-pull-request@v6
+      - uses: peter-evans/create-pull-request@c5a7806660adbe173f04e3e038b0ccdcd758773c # v6
         if: steps.find.outputs.ids != ''
         with:
           branch: spec/auto-${{ github.run_id }}

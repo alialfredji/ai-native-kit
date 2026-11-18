@@ -1,0 +1,25 @@
+# Guardrails: files that define what agents may do and how work is checked.
+# Agents may NOT edit these (Edit/Write hook + Bash write detection + permission deny rules).
+# Humans change them by PR; CODEOWNERS routes the review to platform / tech lead.
+# Difference from protected-paths.txt: frozen code is blocked for everyone at commit time,
+# guardrails are blocked for agents only.
+.claude/hooks/**
+.claude/settings.json
+.claude/settings.local.json
+.claude/protected-paths.txt
+.claude/guardrail-paths.txt
+.claude/state/**
+.githooks/**
+.github/workflows/**
+.github/CODEOWNERS
+.mcp.json
+REVIEW.md
+evals/**
+managed-settings/**
+scripts/lint.mjs
+scripts/check-endpoints.mjs
+scripts/plan-drift.mjs
+scripts/verify-gate.mjs
+scripts/test-lock.sh
+scripts/check-actions-pinned.mjs
+test/hooks/**

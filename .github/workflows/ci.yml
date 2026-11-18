@@ -1,21 +1,22 @@
-# Heavy checks live here (not in per-edit hooks). Agent output always arrives as a PR; main is protected.
+# Untrusted zone: runs the PR's code with NO secrets and read-only token.
+# AI work happens in separate jobs that check out the BASE branch (trusted config) and
+# treat the PR and its build log as data. Agent output always arrives as a PR; main is protected.
 name: ci
 on:
   pull_request:
   push:
     branches: [main]
 
-permissions:
-  contents: read
-  pull-requests: write
+permissions: {}
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    permissions: { contents: read }
     steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22 }
       - name: make verify (evidence = literal toolchain output)
         run: |
@@ -24,28 +25,58 @@ jobs:
           make verify 2>&1 | tee out/build.log
       - name: maintain watcher unit tests
         run: make maintain-test
+      - name: actions pinned to commit SHAs
+        run: node scripts/check-actions-pinned.mjs
       - name: plan adherence (every commit in the PR)
         if: github.event_name == 'pull_request'
         run: node scripts/plan-drift.mjs --range "origin/${{ github.base_ref }}..HEAD"
+      - name: record evidence for this exact commit
+        if: always()
+        run: echo "commit=${{ github.event.pull_request.head.sha || github.sha }}" >> out/build.log
       - name: upload evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: build-log, path: out/build.log }
 
-  # Judgment step: read-only AI triage of a failed build, posted to the PR.
+  # Guardrail changes (hooks, settings, CI, review policy, evals, checks) get flagged loudly.
+  # CODEOWNERS makes platform/tech lead approval mandatory; this job makes it visible.
+  guardrail-changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: list guardrail files changed
+        run: |
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          hits=""
+          while IFS= read -r p; do
+            [[ -z "$p" || "$p" == \#* ]] && continue
+            prefix="${p%\*\*}"
+            m=$(echo "$changed" | grep -E "^${prefix//./\\.}" || true)
+            [[ -n "$m" ]] && hits="$hits$m"$'\n'
+          done < <(git show "origin/${{ github.base_ref }}:.claude/guardrail-paths.txt")
+          if [[ -n "${hits//$'\n'/}" ]]; then
+            echo "::warning::This PR changes guardrails. Requires platform/tech-lead review:"
+            echo "$hits"
+          fi
+
+  # Judgment step on failure. Trusted zone: base-branch checkout, PR log as data, read-only tools.
   triage:
     needs: verify
-    if: failure() && github.event_name == 'pull_request'
+    if: failure() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    permissions: { contents: read, pull-requests: write }
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { ref: "${{ github.base_ref }}", persist-credentials: false }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: build-log, path: out }
-      - run: npm i -g @anthropic-ai/claude-code
+      - run: npm i -g @anthropic-ai/claude-code@2.1.326
       - run: ./scripts/triage-build.sh out/build.log
       - name: comment on PR
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh pr comment ${{ github.event.pull_request.number }} --body-file out/triage.md
+        run: gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body-file out/triage.md

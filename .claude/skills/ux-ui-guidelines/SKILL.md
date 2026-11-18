@@ -15,7 +15,7 @@ Sources of truth: `docs/design/DESIGN-SYSTEM.md` (tokens, components, voice) and
 
 ## While building: screenshot loop
 1. Implement the smallest slice.
-2. Screenshot it (browser/screenshot MCP tool) next to the mock from spec.md.
+2. Screenshot it with the `playwright` MCP server (`.mcp.json`) at 390px and 1280px, next to the mock from spec.md.
 3. Compare: layout, spacing, type, color, copy. Adjust. Repeat (2-3 rounds is normal).
 
 ## Before "done" (checklist, include in your summary)
