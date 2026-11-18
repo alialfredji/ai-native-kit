@@ -1,0 +1,1 @@
+{ "name": "brownfield", "overwrite": false, "makefile": "include-if-missing", "description": "Existing project: never overwrite; map before changing; characterise before refactoring." }

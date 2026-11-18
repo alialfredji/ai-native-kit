@@ -1,0 +1,5 @@
+{ "name": "aws-cdk", "description": "AWS CDK (TypeScript). Synth in build, snapshot/assertion tests, diff for review, deploy only via the release gate.",
+  "notes": "| Synthesize | `npx cdk synth -q` |\n| Show infra change for the PR | `npx cdk diff` (paste in the PR for any stack change) |\n| Deploy | never by agents; CI `production` environment + RELEASE_APPROVAL |",
+  "tools": "| Infra diff | `npx cdk diff <stack>` |",
+  "architecture": "TODO(profile): apps in bin/, stacks in lib/, constructs, environments (dev/staging/prod) and how context selects them.",
+  "protected": ["cdk.out/**", "cdk.context.json"] }

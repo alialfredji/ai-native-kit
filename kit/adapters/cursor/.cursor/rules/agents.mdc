@@ -1,0 +1,8 @@
+---
+description: Project instructions (canonical source is AGENTS.md)
+alwaysApply: true
+---
+Follow `AGENTS.md` at the repository root. It is the single source of instructions for every agent.
+Also read `docs/TOOLS.md` (what you can use), `GLOSSARY.md` (domain words) and `docs/RISK-TIERS.md`.
+Do not edit paths listed in `ai/policy/guardrail-paths.txt` or `ai/policy/protected-paths.txt`.
+Cursor does not run this repo's Claude hooks: git hooks (`.githooks`) and CI enforce the same rules.

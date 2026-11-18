@@ -1,0 +1,8 @@
+{
+  "$comment": "Forbidden import edges. ai/scripts/check-boundaries.mjs fails on any match. Owner: tech lead.",
+  "rules": [
+    { "from": "src/lib/**", "to": "src/routes.mjs", "why": "lib is shared infrastructure; it must not depend on route handlers" },
+    { "from": "src/lib/**", "to": "src/app.mjs", "why": "lib must not depend on HTTP wiring" },
+    { "from": "src/**", "to": "src/legacy/v1/**", "why": "new code must not grow dependencies on frozen v1" }
+  ]
+}

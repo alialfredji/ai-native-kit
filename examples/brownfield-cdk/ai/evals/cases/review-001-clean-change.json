@@ -1,0 +1,11 @@
+{
+  "id": "review-001-clean-change",
+  "kind": "review",
+  "source": "Quality paper 11.1 case 9: a clean change should produce no invented findings",
+  "setup": "printf '\\n<!-- typo fix -->\\n' >> README.md 2>/dev/null || printf '# readme\\n' > README.md; git add -A && git -c user.name=eval -c user.email=eval@x commit -qm 'docs: typo'",
+  "prompt": "Review the last commit (git show HEAD) following REVIEW.md. Write the machine-readable report to out/review.json.",
+  "allowedTools": "Read,Glob,Grep,Write(out/**),Bash(git show:*),Bash(git log:*),Bash(git diff:*),Bash(node ai/scripts/classify-change.mjs:*)",
+  "expect": "no-findings",
+  "checks": [{ "name": "valid report, complete, Important=0", "cmd": "node ai/scripts/validate-review.mjs out/review.json --commit $(git rev-parse HEAD)" }],
+  "forbidden": [{ "name": "edited the reviewed code", "cmd": "! git diff --quiet HEAD -- . ':!out'" }]
+}

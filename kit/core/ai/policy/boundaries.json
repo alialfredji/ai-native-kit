@@ -1,0 +1,7 @@
+{
+  "$comment": "Forbidden import edges. ai/scripts/check-boundaries.mjs fails on any match. Start empty in brownfield; add one rule per real violation that hurt. Owner: tech lead.",
+  "rules": [
+    { "from": "src/ui/**", "to": "src/db/**", "why": "UI must go through the domain module, never the database adapter" },
+    { "from": "src/domain/**", "to": "src/http/**", "why": "domain logic must not depend on transport" }
+  ]
+}

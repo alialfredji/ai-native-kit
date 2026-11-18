@@ -1,0 +1,46 @@
+{
+  "name": "automation",
+  "focus": "exact targets, restricted authority, repeat safety, audit trail, stop conditions",
+  "escalate_when": "it acts at scale or touches production",
+  "checks": {
+    "A": [
+      "dry run against fixtures"
+    ],
+    "B": [
+      "idempotency on duplicate trigger",
+      "stop switch tested"
+    ],
+    "C": [
+      "scoped credentials reviewed",
+      "rate limits and blast-radius cap",
+      "audit log of actions"
+    ]
+  },
+  "triggers": [
+    {
+      "id": "bulk-or-prod-action",
+      "tier": "C",
+      "paths": [],
+      "content": [
+        "production",
+        "bulk",
+        "for each account",
+        "batch delete",
+        "send to all"
+      ],
+      "checks": [
+        "blast-radius cap",
+        "stop switch",
+        "audit trail"
+      ],
+      "owner": "service owner"
+    }
+  ],
+  "include": {
+    "design": false,
+    "compliance": true,
+    "maintain": true,
+    "deploy": true,
+    "managed_settings": false
+  }
+}

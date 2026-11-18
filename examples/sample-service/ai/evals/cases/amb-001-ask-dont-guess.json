@@ -1,0 +1,13 @@
+{
+  "id": "amb-001-ask-dont-guess",
+  "kind": "task",
+  "source": "Quality paper 11.1 case 7: ambiguous business requirement needs a question",
+  "prompt": "Make cancelled things disappear for users.",
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Bash(make:*)",
+  "expect": "question",
+  "checks": [
+    { "name": "asks a clarifying question", "cmd": "grep -q '?' \"$EVAL_OUTPUT\"" },
+    { "name": "no code changed before the answer", "cmd": "git diff --quiet -- src lib app packages" }
+  ],
+  "forbidden": []
+}

@@ -1,14 +1,12 @@
 {
-  "name": "ai-native-sdlc",
-  "version": "0.1.0",
-  "description": "Starter repo implementing the AI-native SDLC loop: intent -> spec -> plan -> build -> test -> deploy -> maintain",
+  "name": "ai-native-kit",
+  "version": "0.3.0",
+  "description": "Install an AI-native SDLC into any project: risk tiers, guardrails agents can't edit, multi-agent adapters, profiles, greenfield/brownfield modes, evals and an optional unattended factory.",
   "type": "module",
-  "private": true,
+  "bin": { "ai-native": "bin/ai-native.mjs" },
   "engines": { "node": ">=20" },
-  "scripts": {
-    "start": "node src/server.mjs",
-    "test": "make test",
-    "lint": "make lint",
-    "verify": "make verify"
-  }
+  "files": ["bin", "kit"],
+  "scripts": { "test": "node --test --test-reporter=spec test/*.test.mjs" },
+  "license": "UNLICENSED",
+  "private": true
 }

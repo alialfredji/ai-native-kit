@@ -1,0 +1,46 @@
+{
+  "name": "website",
+  "focus": "content, navigation, forms, accessibility, mobile layout, loading",
+  "escalate_when": "it collects personal data or gains interactive features",
+  "checks": {
+    "A": [
+      "links and rendered page at 390px/1280px"
+    ],
+    "B": [
+      "keyboard path",
+      "form errors and lost-submission handling",
+      "Lighthouse/axe pass reviewed by a person"
+    ],
+    "C": [
+      "privacy review for collected data"
+    ]
+  },
+  "triggers": [
+    {
+      "id": "forms-personal-data",
+      "tier": "B",
+      "paths": [
+        "**/forms/**",
+        "**/contact*"
+      ],
+      "content": [
+        "<form",
+        "email",
+        "phone",
+        "newsletter"
+      ],
+      "checks": [
+        "consent and privacy review",
+        "form failure states"
+      ],
+      "owner": "product owner"
+    }
+  ],
+  "include": {
+    "design": true,
+    "compliance": true,
+    "maintain": false,
+    "deploy": true,
+    "managed_settings": false
+  }
+}

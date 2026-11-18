@@ -1,0 +1,5 @@
+{ "name": "python", "description": "Python with ruff, pytest, mypy (install them in your venv).",
+  "notes": "| Install | `pip install -e .[dev]` (or uv/poetry) |",
+  "tools": "| Format/lint one file | `make ai-check-file FILE=<path>` (ruff) |",
+  "architecture": "TODO(profile): packages, entry points, where business rules live.",
+  "protected": ["**/migrations/versions/**", "build/**"] }

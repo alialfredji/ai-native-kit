@@ -1,0 +1,4 @@
+# Frozen or generated code: blocked for everyone at commit time, and for agents at edit time.
+# Brownfield: /onboard proposes entries (vendored, generated, frozen legacy). A human approves.
+cdk.out/**
+cdk.context.json

@@ -1,0 +1,29 @@
+{
+  "name": "regulated",
+  "focus": "traceability, independent review, controlled release, domain-specific assurance",
+  "escalate_when": "applicable obligations and consequences demand it",
+  "checks": {
+    "A": [
+      "traceable to a work item",
+      "verify"
+    ],
+    "B": [
+      "independent reviewer",
+      "requirements-to-test traceability"
+    ],
+    "C": [
+      "change-management approval",
+      "release authorization",
+      "evidence archived"
+    ]
+  },
+  "triggers": [],
+  "default_tier": "B",
+  "include": {
+    "design": true,
+    "compliance": true,
+    "maintain": true,
+    "deploy": true,
+    "managed_settings": true
+  }
+}

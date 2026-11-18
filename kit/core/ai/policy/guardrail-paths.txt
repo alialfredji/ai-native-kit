@@ -1,0 +1,16 @@
+# Guardrails: files that define what agents may do and how work is checked.
+# Agents may NOT edit these (permission deny rules + Edit/Write hook + Bash write detection).
+# Humans change them by PR; CODEOWNERS routes the review to platform / tech lead (ADR-0002).
+# Patterns: exact path, or prefix ending in ** for a subtree.
+ai/**
+.claude/hooks/**
+.claude/tests/**
+.claude/settings.json
+.claude/settings.local.json
+.claude/state/**
+.githooks/**
+.github/workflows/**
+.github/CODEOWNERS
+.mcp.json
+REVIEW.md
+managed-settings/**

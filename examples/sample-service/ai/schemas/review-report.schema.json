@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI review report",
+  "type": "object",
+  "required": ["reviewed_commit", "status", "tier", "required_checks", "findings"],
+  "properties": {
+    "reviewed_commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "status": { "enum": ["complete", "incomplete", "needs_context"] },
+    "tier": { "enum": ["A", "B", "C"] },
+    "rule_tier": { "enum": ["A", "B", "C"] },
+    "required_checks": { "type": "array", "items": { "type": "string" } },
+    "added_checks": { "type": "array", "items": { "type": "object", "required": ["check", "reason"] } },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["location", "trigger", "impact", "evidence", "severity"],
+        "properties": {
+          "location": { "type": "string" },
+          "trigger": { "type": "string" },
+          "impact": { "type": "string" },
+          "evidence": { "type": "string" },
+          "severity": { "enum": ["important", "nit", "question"] },
+          "uncertainty": { "enum": ["low", "medium", "high"] },
+          "next_action": { "type": "string" }
+        }
+      }
+    },
+    "questions": { "type": "array", "items": { "type": "object", "required": ["question", "why_it_matters", "owner"] } },
+    "not_checked": { "type": "array", "items": { "type": "string" } }
+  }
+}

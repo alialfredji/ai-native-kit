@@ -1,0 +1,1 @@
+{ "app": "npx ts-node bin/orders.ts", "context": { "env": "dev" } }

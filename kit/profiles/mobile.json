@@ -1,0 +1,46 @@
+{
+  "name": "mobile",
+  "focus": "core journeys plus install, permissions, persistence, updates, interruption",
+  "escalate_when": "hardware access, offline sync, local secrets or background work enter",
+  "checks": {
+    "A": [
+      "UI states on a supported device/simulator"
+    ],
+    "B": [
+      "interrupt and resume",
+      "upgrade from previous version with existing data"
+    ],
+    "C": [
+      "OWASP MASVS-relevant checks",
+      "local secret storage review"
+    ]
+  },
+  "triggers": [
+    {
+      "id": "mobile-sensitive",
+      "tier": "C",
+      "paths": [
+        "**/keychain/**",
+        "**/secure-storage/**"
+      ],
+      "content": [
+        "Keychain",
+        "SecureStore",
+        "background fetch",
+        "offline sync"
+      ],
+      "checks": [
+        "MASVS review",
+        "real-device test"
+      ],
+      "owner": "mobile lead"
+    }
+  ],
+  "include": {
+    "design": true,
+    "compliance": true,
+    "maintain": true,
+    "deploy": true,
+    "managed_settings": false
+  }
+}

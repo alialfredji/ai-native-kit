@@ -1,0 +1,225 @@
+{
+  "$comment": "Protected review-routing policy. Rules set the MINIMUM tier and required checks; the AI may only add. Read from the base branch in CI. Owner: tech lead + security lead.",
+  "version": 1,
+  "tiers": {
+    "A": {
+      "name": "bounded and reversible",
+      "artifacts": [
+        "change brief"
+      ],
+      "human": "code owner merges"
+    },
+    "B": {
+      "name": "broader behaviour",
+      "artifacts": [
+        "intent.md",
+        "spec.md",
+        "plan.md"
+      ],
+      "human": "owner review + focused integration evidence"
+    },
+    "C": {
+      "name": "sensitive or hard to reverse",
+      "artifacts": [
+        "intent.md",
+        "spec.md",
+        "plan.md",
+        "ADR if architectural"
+      ],
+      "human": "supervised build, named owner sign-off; never unattended"
+    }
+  },
+  "default_tier": "A",
+  "triggers": [
+    {
+      "id": "authz",
+      "tier": "C",
+      "paths": [
+        "**/auth/**",
+        "**/permissions/**",
+        "**/iam/**"
+      ],
+      "content": [
+        "authoriz",
+        "permission",
+        "role",
+        "x-gateway-user",
+        "jwt",
+        "session"
+      ],
+      "checks": [
+        "negative authorization tests",
+        "security review"
+      ],
+      "owner": "security lead"
+    },
+    {
+      "id": "secrets",
+      "tier": "C",
+      "paths": [
+        "**/.env*",
+        "**/secrets/**"
+      ],
+      "content": [
+        "secret",
+        "credential",
+        "api_key",
+        "token"
+      ],
+      "checks": [
+        "secret scan",
+        "security review"
+      ],
+      "owner": "security lead"
+    },
+    {
+      "id": "data-migration",
+      "tier": "C",
+      "paths": [
+        "**/migrations/**",
+        "**/*.sql"
+      ],
+      "content": [
+        "DROP ",
+        "DELETE FROM",
+        "ALTER TABLE",
+        "TRUNCATE"
+      ],
+      "checks": [
+        "data checks",
+        "rehearsed recovery/forward repair"
+      ],
+      "owner": "data/service owner"
+    },
+    {
+      "id": "infra",
+      "tier": "C",
+      "paths": [
+        "**/cdk/**",
+        "**/infra/**",
+        "**/*.tf",
+        "cdk.json"
+      ],
+      "content": [
+        "RemovalPolicy.DESTROY",
+        "iam.PolicyStatement",
+        "addToPolicy"
+      ],
+      "checks": [
+        "cdk diff / plan reviewed",
+        "least privilege review"
+      ],
+      "owner": "platform"
+    },
+    {
+      "id": "agent-config",
+      "tier": "C",
+      "paths": [
+        "ai/**",
+        ".claude/**",
+        ".github/workflows/**",
+        "REVIEW.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        ".mcp.json"
+      ],
+      "content": [],
+      "checks": [
+        "trust and permission review",
+        "evals with run-evals label"
+      ],
+      "owner": "platform / tech lead"
+    },
+    {
+      "id": "dependencies",
+      "tier": "B",
+      "paths": [
+        "package.json",
+        "package-lock.json",
+        "pnpm-lock.yaml",
+        "requirements*.txt",
+        "pyproject.toml",
+        "poetry.lock",
+        "go.mod"
+      ],
+      "content": [],
+      "checks": [
+        "supply-chain review",
+        "lockfile diff"
+      ],
+      "owner": "code owner"
+    },
+    {
+      "id": "api-contract",
+      "tier": "B",
+      "paths": [
+        "**/routes*",
+        "**/api/**",
+        "**/*.openapi.*",
+        "**/schema*"
+      ],
+      "content": [],
+      "checks": [
+        "consumer compatibility"
+      ],
+      "owner": "API owner"
+    },
+    {
+      "id": "ui",
+      "tier": "B",
+      "paths": [
+        "**/*.tsx",
+        "**/*.jsx",
+        "**/*.vue",
+        "**/*.svelte",
+        "**/*.css"
+      ],
+      "content": [],
+      "checks": [
+        "four states",
+        "keyboard + screen reader path",
+        "rendered screenshots 390/1280"
+      ],
+      "owner": "design / product owner"
+    },
+    {
+      "id": "performance",
+      "tier": "B",
+      "paths": [],
+      "content": [
+        "memoize",
+        "lru",
+        "queue",
+        "batch size",
+        "concurrency",
+        "N+1",
+        "Promise.all",
+        "setInterval"
+      ],
+      "checks": [
+        "workload + budget measured"
+      ],
+      "owner": "service owner"
+    },
+    {
+      "id": "docs-only",
+      "tier": "A",
+      "paths": [
+        "**/*.md",
+        "docs/**"
+      ],
+      "content": [],
+      "checks": [
+        "links and meaning"
+      ],
+      "owner": "author"
+    }
+  ],
+  "rules": {
+    "ai_may_raise_tier": true,
+    "ai_may_lower_tier": false,
+    "incomplete_review_counts_as": "fail",
+    "author_label_is_not_classifier": true
+  },
+  "profile": "service"
+}

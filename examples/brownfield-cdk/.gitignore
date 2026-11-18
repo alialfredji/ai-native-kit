@@ -1,0 +1,10 @@
+
+# ai-native-kit
+out/
+ai/maintain/out/
+.claude/state/
+.claude/settings.local.json
+__pycache__/
+.env
+.env.*
+secrets/

@@ -1,0 +1,5 @@
+{ "name": "node", "description": "Node.js / TypeScript (npm scripts). Edit ai/stack.mk to match your package.json.",
+  "notes": "| Install | `npm ci` |",
+  "tools": "| Format/lint one file | `make ai-check-file FILE=<path>` (eslint/prettier if installed) |",
+  "architecture": "TODO(profile): entry points, main modules, where business rules live.",
+  "protected": ["dist/**", "**/generated/**"] }

@@ -1,4 +1,0 @@
-# Paths agents (and the pre-commit hook) must not edit. One prefix per line, ** = subtree.
-# Read by .claude/hooks/protect-paths.mjs and .githooks/pre-commit.
-src/legacy/v1/**
-src/generated/**

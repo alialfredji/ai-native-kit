@@ -1,0 +1,26 @@
+# Branch protection requires code-owner approval. AI findings never approve or block alone.
+# Replace @your-org/* with real teams. Order matters: the last match wins.
+*                                    @your-org/engineers
+# Agent instructions and knowledge
+/AGENTS.md                           @your-org/tech-leads
+/CLAUDE.md                           @your-org/tech-leads
+/GLOSSARY.md                         @your-org/product-owners
+/docs/adr/                           @your-org/tech-leads
+/docs/PROJECT-PROFILE.md             @your-org/product-owners @your-org/tech-leads
+# Guardrails (agents cannot edit these; humans change them here, reviewed by platform + tech lead)
+/REVIEW.md                           @your-org/tech-leads
+/ai/                                 @your-org/platform @your-org/tech-leads
+/ai/policy/risk-routing.json         @your-org/tech-leads @your-org/security
+/ai/maintain/                        @your-org/platform @your-org/on-call
+/.claude/                            @your-org/platform @your-org/tech-leads
+/.githooks/                          @your-org/platform
+/.github/workflows/                  @your-org/platform
+/.mcp.json                           @your-org/platform
+/managed-settings/                   @your-org/platform @your-org/compliance
+# Policies and the skills built from them: policy owners sign off
+/docs/policies/security.md           @your-org/security
+/.claude/skills/secure-api-review/   @your-org/security
+/docs/policies/compliance.md         @your-org/compliance
+/.claude/skills/compliance-gdpr/     @your-org/compliance
+/docs/design/                        @your-org/design
+/.claude/skills/ux-ui-guidelines/    @your-org/design

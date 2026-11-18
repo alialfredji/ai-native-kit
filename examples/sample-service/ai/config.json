@@ -1,0 +1,18 @@
+{
+  "kit_version": "0.3.0",
+  "project": "sample-service",
+  "profile": "service",
+  "mode": "greenfield",
+  "stacks": [
+    "node"
+  ],
+  "agents": [
+    "claude",
+    "codex",
+    "cursor",
+    "copilot"
+  ],
+  "verify_cmd": "make -s verify",
+  "check_file_cmd": "make -s ai-check-file FILE={file}",
+  "code_dirs": "^(src|test|tests|lib|app|packages|infra|cdk|bin)/"
+}

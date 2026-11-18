@@ -1,0 +1,13 @@
+{
+  "$comment": "Factory authority and limits. Guardrail: lives outside anything the builder can change. Owner: platform.",
+  "eligible_tiers": ["A"],
+  "max_concurrent_jobs": 1,
+  "timeout_minutes": 20,
+  "max_repairs": 2,
+  "usd_per_job": 5,
+  "usd_per_day": 25,
+  "excluded_paths": ["ai/**", ".claude/**", ".github/**", ".githooks/**", "REVIEW.md", "AGENTS.md", "CLAUDE.md", ".mcp.json", "**/auth/**", "**/migrations/**", "**/.env*", "**/secrets/**"],
+  "builder_tools": "Read,Edit,Write,Glob,Grep,Bash(make ai-test),Bash(make ai-lint),Bash(make ai-build),Bash(make ai-check-file:*)",
+  "reviewer_tools": "Read,Glob,Grep,Write(out/**),Bash(git diff:*),Bash(git show:*),Bash(node ai/scripts/classify-change.mjs:*)",
+  "branch_prefix": "factory/"
+}

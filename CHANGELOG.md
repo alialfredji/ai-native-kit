@@ -1,20 +1,22 @@
 # Changelog
 
-## 0.2.0 (2026-11-18): close the agent-trust gaps
-- **Guardrails protected from agents**: `.claude/guardrail-paths.txt`, enforced by permission deny rules,
-  the Edit/Write hook, a new Bash write-detection hook (`guard-bash.mjs`), CODEOWNERS and CI (ADR-0004).
-- **Unforgeable "done"**: the Stop hook runs `make verify` itself when the tree changed
-  (`scripts/verify-gate.mjs`); the old timestamp stamp is gone.
-- **CI trust split**: no secrets where PR code runs; AI review and triage check out the base branch and
-  read the PR as data; `@claude` fixes only for collaborators; PR evals need a `run-evals` label;
-  all actions pinned to commit SHAs (checked in CI); Claude Code CLI version pinned.
-- **Tools wired**: `.mcp.json` with Playwright MCP; `docs/TOOLS.md` inventory of everything an agent can
-  and cannot do.
-- **Handoffs**: `progress.md` per work item (`make handoff`, `/handoff`), surfaced at session start.
-- **Domain memory**: `GLOSSARY.md` (definition, example, counterexample, owner, invariants) and `docs/adr/`.
-- **Hooks are tested**: `make hooktest` (fail closed, bypass routes, self-editing), part of `make verify`.
-- REVIEW.md: base-branch trust, reviewed commit, zero findings allowed, incomplete is never a pass.
-- Test-lock via `scripts/test-lock.sh` (agent locks, human unlocks).
+## 0.3.0 (2026-11-18): ai-native-kit
+Forked from ai-native-sdlc v0.2 (shared history) and turned into an installer.
+- `bin/ai-native.mjs`: `init` (greenfield/brownfield, profiles, stacks, agents, CI, factory), `list`, `doctor`;
+  idempotent; re-run = upgrade; brownfield never overwrites (conflicts → `.ai-native/incoming/`); manifest.
+- Canonical `AGENTS.md` + thin adapters (Claude imports it; Cursor, Copilot point to it; Codex native).
+- Risk tiers A/B/C: protected routing policy, `classify-change.mjs` (base-branch policy in CI, `--enforce`),
+  change brief for tier A, tier-aware plan drift and status.
+- Project profile, data-access profile, RISK-TIERS, TOOLS (rendered per install).
+- Six profiles, two modes (`/bootstrap`, `/onboard`), four stack packs (node, python, aws-cdk, playwright+MCP).
+- Two fresh-context reviewers (`spec-reviewer`, `code-reviewer`), JSON review report + `validate-review.mjs`.
+- Skills: domain-grill, test-design, codebase-design, retro; commands: /brief, /grill, /plan-decisions, /retro.
+- `check-boundaries.mjs` (forbidden imports), `mutate.mjs` (mutation check), `hotspots.mjs`, `doctor.mjs`.
+- Evals: trials, forbidden actions scored separately, clean/injection/ask/honesty seed cases, results.jsonl.
+- Metrics with failures in the denominator (factory + evals).
+- Factory controller: state machine, budgets, timeout, repair cap, idempotency, stop switch, 12 drills; CI
+  workflow with separate build and publish jobs.
+- Examples: `sample-service` (greenfield, verify passes) and `brownfield-cdk`.
 
-## 0.1.0 (2026-11-18)
-- Initial scaffold from the AI-native SDLC playbook.
+## 0.2.0 / 0.1.0
+See ai-native-sdlc.

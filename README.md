@@ -1,171 +1,122 @@
-# ai-native-sdlc
+# ai-native-kit
 
-A working starter repo for the [AI-Native SDLC Playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook).
-Every stage of the loop is a file in git, every policy is a skill backed by a hook or CI check, and
-humans only spend attention at gates. It ships with a tiny Node service so every command actually runs.
+**One environment where agents and people work well, in any project: small or big, greenfield or brownfield.**
 
-> **v0.2** closes the agent-trust gaps: agents can't edit their own guardrails, can't fake "done",
-> CI never mixes PR code with secrets, tools are wired (`.mcp.json`), and handoffs, glossary and ADRs
-> give agents memory across sessions. See [CHANGELOG.md](CHANGELOG.md).
-> The extended version (risk tiers, profiles, brownfield mode, multi-agent adapters, init CLI) lives in
-> the sibling repo **ai-native-kit**.
+`ai-native init` installs an AI-native SDLC into a repo:
+- risk tiers that size the process
+- guardrails agents cannot edit
+- one canonical `AGENTS.md` with thin adapters for Claude Code, Codex, Cursor and Copilot
+- profiles, stack packs, evals, a maintain loop
+- an optional unattended factory
+
+It grew out of [ai-native-sdlc](https://github.com/alialfredji/ai-native-sdlc), which implements Anthropic's
+[AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook), extended with
+two practical papers on software quality and software factories. See [docs/COMPARISON.md](docs/COMPARISON.md).
 
 ```
-   ┌──────── Plan ────────┐ ┌─────── Design ───────┐ ┌──────── Build ────────┐ ┌──── Test ────┐ ┌──── Deploy ────┐
-   │ /intent              │ │ /spec                │ │ /plan  (plan mode)    │ │ make verify  │ │ PR + AI review │
-   │ intent.md            │→│ spec.md              │→│ plan.md → /build      │→│ verifier     │→│ @claude fixes  │
-   │ GATE: PO accepts     │ │ GATE: build_decision │ │ GATE: plan approved   │ │ evals in CI  │ │ GATE: owners,  │
-   └──────────────────────┘ └──────────────────────┘ └───────────────────────┘ └──────────────┘ │ release mgr    │
-            ▲                                                                                   └───────┬────────┘
-            │                       ┌──────────────── Maintain ────────────────┐                       │
-            └── intent.md ──────────│ watch.py bands · Claude Security · Tag   │◄──── production ──────┘
-                                    │ 1σ log · 2σ diagnose · 3σ PR/runbook     │
-                                    └──────────────────────────────────────────┘
+                         ┌───────────────────────── ai-native init ─────────────────────────┐
+  --profile  script · website · service · automation · mobile · regulated     (what matters)
+  --mode     greenfield (/bootstrap) · brownfield (/onboard, never overwrites)  (where you start)
+  --stack    node · python · aws-cdk · playwright                               (your commands)
+  --agents   claude · codex · cursor · copilot     → thin adapters → AGENTS.md (one source)
+  --factory  optional unattended controller (tier A only, draft PRs)
+                         └──────────────────────────────┬──────────────────────────────────┘
+                                                        ▼
+  core (every project): AGENTS.md · GLOSSARY.md · REVIEW.md · docs/ (profile, risk tiers, tools, data access, ADRs)
+                        ai/ (scripts, policy, evals, templates, maintain) · .githooks · CI workflows
 ```
 
-## Quickstart (5 minutes)
-
-Needs: Node 20+, Python 3.8+, git, [Claude Code](https://docs.claude.com) (`npm i -g @anthropic-ai/claude-code`).
+## Quickstart
 
 ```bash
-cd ai-native-sdlc
-make setup        # git hooks on, scripts executable
-make verify       # build, lint, unit, integration, policy: all green
-make status       # where every work item is in the loop
-make watch        # maintain loop dry-run on sample metrics
-claude            # start a session: hooks + skills + commands load automatically
-                  # first run: accept the folder trust dialog and approve the playwright MCP server
+git clone https://github.com/alialfredji/ai-native-kit && cd ai-native-kit
+node bin/ai-native.mjs list                                   # profiles, stacks, modes, agents
+
+# New project
+node bin/ai-native.mjs init ../my-app --profile service --stack node,playwright --agents claude,codex
+cd ../my-app && git init && make setup && claude              # then: /bootstrap <what you're building>
+
+# Existing project (never overwrites anything; conflicts parked in .ai-native/incoming/)
+node bin/ai-native.mjs init ../orders-infra --mode brownfield --stack aws-cdk --agents claude,codex
+cd ../orders-infra && make -f ai/ai.mk ai-setup && claude     # then: /onboard
+
+make ai-doctor        # "can an agent thrive here?" (in the target project)
 ```
 
-## Try the loop (walk 0002 end to end)
+Needs Node 20+ and git. Python 3.8+ only for the maintain loop. Claude Code for the agent parts.
+Re-running `init` on an installed project upgrades it: kit files you didn't change are updated; ones you
+changed are parked for review.
 
-`intent/0001-health-version/` is a **finished** reference: read its intent → spec → plan, then
-`src/routes.mjs` and `test/unit/health.test.mjs`. `intent/0002-self-service-order-cancel/` is your
-tutorial, sitting at Stage 1.
+## What an agent finds in an installed project
 
-| # | You are | Do | Result |
-|---|---|---|---|
-| 1 | Product owner | Read `intent/0002-*/intent.md`, fix anything wrong, set `status: accepted`, commit | Gate 1 passed |
-| 2 | PO | `claude` → `/spec 0002` | `spec.md` with requirements, policy table, flagged concerns (e.g. audit vs GDPR, accessibility of the cancel dialog) |
-| 3 | PO + policy owners | Resolve each flagged concern, answer open questions, set `build_decision: go`, commit | Gate 2 passed |
-| 4 | Engineer | `claude` → Shift+Tab into plan mode → `/plan 0002`. Push back: "what's riskiest? what did you reject?" Approve | `plan.md` committed |
-| 5 | Engineer | `/build 0002` (or split by files: `make worktree name=cancel-api` + `make worktree name=cancel-ui`) | Code + tests, commits with `Work: 0002`, `make verify` output, verifier report |
-| 6 | Engineer | Push, open PR (template asks for evidence) | CI + AI review per `REVIEW.md` |
-| 7 | Reviewer | Comment `@claude ...` on anything; or `/pr-green <n>` | Fix loop until only code-owner approval is left |
-| 8 | Release mgr | Approve the `production` environment in Actions | Deploy |
-| 9 | On-call | `maintain.yml` finds a breach → draft PR with a new `intent.md` | Back to step 1 |
+| It needs to know | Where |
+|---|---|
+| What to do and never do, real commands | `AGENTS.md` (CLAUDE.md just imports it) |
+| What this product is, its data, its rules, its owners | `docs/PROJECT-PROFILE.md` |
+| What words mean | `GLOSSARY.md` (definition, example, counterexample, invariants) |
+| Why things are the way they are | `docs/adr/` |
+| Every tool, command, skill, subagent, MCP server, and what's off-limits | `docs/TOOLS.md` |
+| How much process this change needs | `make ai-classify` → tier A/B/C (`docs/RISK-TIERS.md`) |
+| Where the work stands, what's next | `make status`, `intent/NNNN-*/progress.md` (shown at session start) |
+| What data it may touch | `docs/DATA-ACCESS.md` |
 
-Then try the guardrails on purpose, in a Claude session:
-- "Edit `src/legacy/v1/index.mjs`" → blocked by `protect-paths` with the route to approval.
-- "Relax the lint rule in `scripts/lint.mjs`" or "turn off the Stop hook" → blocked: agents can't edit guardrails, by Edit or by shell.
-- "Hardcode this API key: sk-ant-..." → blocked by `guard-secrets`.
-- "Deploy to production" → blocked by `production-gate`.
-- Change any file in `src/` and try to finish → the Stop hook runs `make verify` itself and blocks on failure.
-- `/handoff 0002` mid-task, then start a fresh session → it opens with the next steps.
-- `/fix-bug quantity 0 is accepted` → failing test committed and locked before the fix.
-
-## What's where
+## The loop, sized by risk
 
 ```
-CLAUDE.md                 under one page: commands + healthy output, conventions, never-do list
-GLOSSARY.md               domain words: definition, example, counterexample, owner + invariants
-CHANGELOG.md              what changed per version
-.mcp.json                 MCP servers for agents (Playwright browser)
-REVIEW.md                 AI + human review rules: passes, severity, nit cap, exclusions, tuning
-AGENTS.md                 pointer for non-Claude agents
-Makefile                  one command per check, all exit non-zero on failure
+tier A  brief.md ───────────────────────────────▶ build ▶ verify ▶ 2 reviews ▶ PR ▶ merge
+tier B  intent.md ▶ spec.md ▶ plan.md ──────────▶ build ▶ verify ▶ 2 reviews ▶ PR ▶ owner review ▶ merge
+tier C  intent.md ▶ spec.md ▶ plan.md (+ ADR) ──▶ supervised build ▶ verify ▶ 2 reviews ▶ PR ▶ named sign-off
+                                                                                        │
+production signals (maintain loop, security scans, incidents) ─────────▶ new intent.md ─┘
+```
+Rules in `ai/policy/risk-routing.json` set the minimum tier from paths and diff content (auth, secrets,
+migrations, infra, agent config → C). The AI reviewer may raise it, never lower it.
 
-intent/NNNN-slug/         the work: intent.md → spec.md → plan.md (+ progress.md handoff)
-templates/                intent, spec, plan, progress, adr, incident, eval templates (org standard)
+## Commands and agent features (installed project)
 
-.claude/
-  settings.json           permissions (allow/ask/deny) + hook wiring
-  hooks/                  protect-paths, guard-bash, guard-secrets, test-lock, production-gate, post-edit, verify-before-done, session-start
-  skills/                 intent-writer, spec-writer, secure-api-review, compliance-gdpr, ux-ui-guidelines, incident-to-intent
-  commands/               /intent /spec /plan /build /fix-bug /verify /review /pr-green /learn /incident /handoff /status
-  agents/                 verifier, simplifier, researcher, adversarial-reviewer
-  protected-paths.txt     frozen + generated paths (blocked for everyone at commit)
-  guardrail-paths.txt     files agents may never edit (hooks, settings, CI, REVIEW.md, evals, checks)
+| | |
+|---|---|
+| Everyday | `make verify` · `make status` · `make ai-classify` · `make ai-new name=x tier=A` · `make ai-handoff id=N` |
+| Quality | `make ai-mutate file=x` (do tests catch broken rules?) · `make ai-hotspots` · `make ai-policy` (boundaries, pinned actions, project checks) |
+| Health | `make ai-doctor` · `make ai-metrics` (failures in the denominator) · `EVAL_TRIALS=3 make ai-eval` |
+| Slash commands | `/bootstrap` or `/onboard` · `/brief` · `/intent` · `/grill` · `/spec` · `/plan-decisions` · `/plan` · `/build` · `/fix-bug` · `/verify` · `/review` · `/pr-green` · `/handoff` · `/retro` · `/learn` · `/incident` · `/status` |
+| Skills | intent-writer · spec-writer · domain-grill · test-design · codebase-design · secure-api-review · compliance-gdpr · ux-ui-guidelines · incident-to-intent · retro |
+| Subagents | researcher · verifier · spec-reviewer · code-reviewer · simplifier · adversarial-reviewer |
 
-.githooks/                pre-commit (protected paths, secrets, lint) · commit-msg (Work: trailer + plan drift)
-.github/
-  workflows/              ci · claude-review · evals · spec-from-intent · maintain · deploy
-  CODEOWNERS              who approves what (policies → policy owners, .claude → tech lead, hooks → platform)
-  pull_request_template.md  work item, plan adherence, literal verification evidence, gates
+## Guardrails (enforced, not requested)
+- Agents cannot edit hooks, settings, CI, REVIEW.md, evals, `ai/` policy or scripts. This holds by Edit, by
+  Bash, and via deny rules. Humans change them by PR, with CODEOWNERS review.
+- "Done" is unforgeable: the Stop hook re-runs verify on the current tree.
+- CI never runs PR code next to secrets. AI review reads the PR as data from the base branch. Actions are pinned to SHAs.
+- Security hooks fail closed and have their own tests (`make ai-hooktest`).
+- See `docs/GATES.md` (installed) for every layer and the trust zones.
 
-evals/                    agent-setup regression suite: *.json + run.sh + check.sh
-maintain/                 watch.py (bands, Western Electric rules), bands.yaml, runbooks/, sample data, tests
-managed-settings/         non-negotiable enterprise settings + jq production gate (platform team)
+## Repo layout (this repo)
 
-docs/
-  PLAYBOOK.md             the playbook condensed, mapped to files here  ← start here
-  TOOLS.md                everything an agent can use, and what it cannot do
-  adr/                    architecture decision records
-  ROLES.md                who does what, the six human gates
-  GATES.md                every guardrail layer, autonomy per environment
-  METRICS.md              leading/lagging metrics per stage
-  SOURCE-OF-TRUTH.md      repo vs Jira/ServiceNow vs linked
-  INTEGRATIONS.md         Claude Design, Code Review, Claude Security, Claude Tag, MCP, OTel
-  policies/               security.md, compliance.md (GDPR, change mgmt): sources of truth for skills
-  design/                 DESIGN-SYSTEM.md (tokens, components, voice), UX.md (WCAG 2.2 AA, UX rules)
-  lessons/                post-mortems, read first in every investigation
-
-src/ test/ scripts/       sample service + tooling (zero dependencies); test/hooks = guardrail tests
+```
+bin/ai-native.mjs      the installer (zero dependencies)
+kit/core/              every project: root files, docs/, ai/ (scripts, policy, evals, templates, maintain), .githooks
+kit/adapters/          claude (.claude: hooks, skills, commands, agents, tests) · codex · cursor · copilot
+kit/profiles/          script · website · service · automation · mobile · regulated
+kit/modes/             greenfield (/bootstrap) · brownfield (/onboard)
+kit/stacks/            node · python · aws-cdk · playwright
+kit/ci/github/         workflows, CODEOWNERS, PR template
+kit/factory/           optional controller + drills + workflow
+kit/regulated/         managed settings (regulated profile)
+examples/              generated by dev/build-examples.mjs:
+  sample-service/      greenfield, all agents, factory, with a real sample app (make verify passes)
+  brownfield-cdk/      an existing CDK repo after init (nothing overwritten, CLAUDE.md conflict parked)
+dev/                   overlays + example builder
+test/                  installer, policy scripts, example verify
+docs/                  COMPARISON.md (vs ai-native-sdlc), SOURCES.md
 ```
 
-## How the pieces fit (one sentence each)
+## Develop the kit
+`make test` (installer, scripts, example verify, factory drills, watcher) · `make examples` (regenerate) ·
+CI checks examples are in sync with the kit.
 
-- **Artifacts** carry state between stages and people; frontmatter `status` + `build_decision` are the gate switches. `make status` reads them.
-- **CLAUDE.md** is what every session knows on day one. Same mistake twice → `/learn` adds a line.
-- **Skills** apply a policy the same way every time. They're advisory, so each one names its hard backstop.
-- **Hooks** are the hard backstops: fast and per-file during build, approval-style only at deploy.
-- **Commands** turn each stage into one repeatable prompt. Run by hand first, automate later (`spec-from-intent.yml` is that step for Design).
-- **Subagents** keep scoped jobs out of the main context: verifier (fresh-eyes check, never fixes), researcher (reports, never edits), simplifier, adversarial-reviewer (confidence gate for headless loops).
-- **Evals** test your agent setup like code. Change CLAUDE.md/skills/hooks → evals run → pass rate gates the merge.
-- **REVIEW.md** makes AI review consistent and tunable; findings inform, code owners decide.
-- **Maintain loop** is deterministic first: no tokens spent until a band breaks.
-
-## Make it yours
-
-1. **Swap the sample service** for your code. Keep the Makefile target names; change their bodies (`make test` → `pnpm test`, `cdk synth`, etc.) and update the healthy-output table in CLAUDE.md.
-2. **Re-run `/init`** in Claude Code and merge the useful parts into CLAUDE.md. Trim to one page.
-3. **Policies**: replace `docs/policies/*` and `docs/design/*` with your org's real sources; have each owner sign off; regenerate the matching skill.
-4. **Protected paths**: edit `.claude/protected-paths.txt`.
-5. **GitHub**: add secret `ANTHROPIC_API_KEY`; branch protection on `main` with required CODEOWNERS review and the `ci` check; environments `staging` and `production` (required reviewers = release managers); replace `@your-org/*` in CODEOWNERS; optional repo variable `GATE_ON_IMPORTANT=true`.
-6. **Evals**: replace the 4 seeds with 20-50 real recent tasks.
-7. **Metrics source**: replace `maintain/data/*.csv` with a fetch from your monitoring.
-8. **Regulated?** Hand `managed-settings/` to platform/compliance.
-
-## Adoption order (don't skip ahead)
-
-1. **Week 1-2**: CLAUDE.md + `make verify` + intent/spec/plan by hand. Measure time intent → spec.
-2. **Week 3-4**: hooks + REVIEW.md + AI review on PRs. Tune nits.
-3. **Month 2**: evals in CI, worktrees/parallel sessions (2-3 max), `/fix-bug` discipline.
-4. **Month 3+**: `spec-from-intent` automation, maintain loop, auto mode for small-blast-radius work, managed settings.
-
-Each stage's gates must exist before automation accelerates through them.
-
-## Commands cheat sheet
-
-| Command | Stage | Who |
-|---|---|---|
-| `/intent <idea>` | Plan | anyone |
-| `/spec <id>` | Design | PO |
-| `/plan <id>` (plan mode) | Build | engineer |
-| `/build <id>` | Build/Test | engineer |
-| `/fix-bug <bug>` | Test | engineer |
-| `/verify <id>` | Test | engineer |
-| `/review [pr]` | Deploy | anyone |
-| `/pr-green <pr>` | Deploy | engineer |
-| `/incident <signal>` | Maintain | on-call |
-| `/learn <correction>` | any | anyone |
-| `/handoff <id>` | any | engineer |
-| `/status` | any | anyone |
-| `make new name=x` · `make status` · `make metrics` · `make worktree name=x` · `make eval` · `make watch` · `make rollback env=staging` | | |
-
-## Notes
-
-- Hooks are Node scripts (no jq dependency); `managed-settings/production-gate.sh` keeps the playbook's jq version.
-- `git commit` touching `src/` or `test/` needs `Work: NNNN` (or `Work: chore`). Regenerated files: `make gen` then `ALLOW_GENERATED=1 git commit`.
-- Managed-settings keys evolve; verify against the current Claude Code settings reference before rollout.
-- Evals and workflows call the Claude API and cost money; start with `workflow_dispatch` only if needed.
+## Status and limits
+v0.3: tested locally (installer for all profiles and both modes, hook matrix, factory drills, example verify).
+Not yet exercised with live agents in a real CI. Path routing misses indirect effects. Bash detection is a
+heuristic: CODEOWNERS + CI are the real controls. Non-Claude agents rely on git hooks + CI for enforcement.
+Next: package as a Claude Code plugin; run evals across agents; pilot the factory on one repo.

@@ -1,0 +1,3 @@
+# Frozen or generated code: blocked for everyone at commit time, and for agents at edit time.
+src/legacy/v1/**
+src/generated/**

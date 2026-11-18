@@ -1,0 +1,6 @@
+{ "name": "playwright", "description": "Add-on: browser journeys with Playwright, plus the Playwright MCP server so agents can see the UI.",
+  "notes": "| Browser journeys | `make ai-e2e` (npx playwright test) |",
+  "tools": "| Screenshot loop | playwright MCP: 390px and 1280px, compare with the mock |",
+  "architecture": "",
+  "protected": ["playwright-report/**", "test-results/**"],
+  "mcp": { "playwright": { "command": "npx", "args": ["-y", "@playwright/mcp@0.0.85", "--headless"] } } }

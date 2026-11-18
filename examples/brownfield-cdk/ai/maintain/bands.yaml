@@ -1,0 +1,27 @@
+# Anomaly bands for maintain/watch.py. Version-controlled; dismissals by on-call tune these.
+# Tiers:  1 sigma -> log only
+#         2 sigma or drift (Western Electric rules 2-4) -> Claude diagnoses, read-only
+#         3 sigma (rule 1) -> Claude proposes a PR into the review gate, or a pre-approved runbook runs
+defaults:
+  baseline_days: 30        # rolling baseline window
+  eval_points: 8           # most recent points checked against the baseline
+  min_baseline_points: 14  # below this, only log
+  confidence_threshold: 0.8
+
+metrics:
+  - name: ci_test_failure_rate
+    source: ai/maintain/data/ci_test_failure_rate.csv
+    direction: up            # up | down | both  (which side is bad)
+    owner: platform
+    tier3_action: open_pr    # quarantine flaky test or revert PR; review gate decides
+  - name: http_5xx_rate
+    source: ai/maintain/data/http_5xx_rate.csv
+    direction: up
+    owner: orders-service
+    tier3_action: runbook:rollback-deploy
+    requires_recent_deploy_hours: 2
+  - name: pr_cycle_time_hours
+    source: ai/maintain/data/pr_cycle_time_hours.csv
+    direction: up
+    owner: eng-leadership
+    tier3_action: report     # leadership report, no code change

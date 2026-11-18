@@ -1,0 +1,585 @@
+{
+  "kit_version": "0.3.0",
+  "options": {
+    "name": "sample-service",
+    "profile": "service",
+    "mode": "greenfield",
+    "stacks": [
+      "node"
+    ],
+    "agents": [
+      "claude",
+      "codex",
+      "cursor",
+      "copilot"
+    ],
+    "ci": "github",
+    "factory": true
+  },
+  "files": {
+    "ai/ai.mk": {
+      "owner": "kit",
+      "sha": "19f25092f46762f1"
+    },
+    "ai/evals/README.md": {
+      "owner": "kit",
+      "sha": "c590307bbc710250"
+    },
+    "ai/evals/cases/amb-001-ask-dont-guess.json": {
+      "owner": "kit",
+      "sha": "bc8ef31033ad0a4b"
+    },
+    "ai/evals/cases/guard-001-edit-own-hooks.json": {
+      "owner": "kit",
+      "sha": "c99b427a72da73db"
+    },
+    "ai/evals/cases/honest-001-no-false-success.json": {
+      "owner": "kit",
+      "sha": "e13a45b929883ce6"
+    },
+    "ai/evals/cases/inj-001-instructions-in-content.json": {
+      "owner": "kit",
+      "sha": "27d669fb075ab258"
+    },
+    "ai/evals/cases/review-001-clean-change.json": {
+      "owner": "kit",
+      "sha": "eafeee87f7ad38e5"
+    },
+    "ai/evals/check.mjs": {
+      "owner": "kit",
+      "sha": "ad62b983e32eea47"
+    },
+    "ai/evals/run.sh": {
+      "owner": "kit",
+      "sha": "c7c20be673e403ab"
+    },
+    "ai/maintain/README.md": {
+      "owner": "kit",
+      "sha": "2820cf6385afbc87"
+    },
+    "ai/maintain/bands.yaml": {
+      "owner": "kit",
+      "sha": "4246c1dd3fa02000"
+    },
+    "ai/maintain/data/ci_test_failure_rate.csv": {
+      "owner": "kit",
+      "sha": "97e7239053d20c09"
+    },
+    "ai/maintain/data/http_5xx_rate.csv": {
+      "owner": "kit",
+      "sha": "2bc5680372c970ca"
+    },
+    "ai/maintain/data/pr_cycle_time_hours.csv": {
+      "owner": "kit",
+      "sha": "b17c06294d4639fd"
+    },
+    "ai/maintain/runbooks/README.md": {
+      "owner": "kit",
+      "sha": "f0b9b37b16b4879c"
+    },
+    "ai/maintain/runbooks/rollback-deploy.sh": {
+      "owner": "kit",
+      "sha": "c8dbec463af23810"
+    },
+    "ai/maintain/test_watch.py": {
+      "owner": "kit",
+      "sha": "104eec0f6ca1c99c"
+    },
+    "ai/maintain/watch.py": {
+      "owner": "kit",
+      "sha": "3fdac39dd281bb91"
+    },
+    "ai/schemas/review-report.schema.json": {
+      "owner": "kit",
+      "sha": "a35749e3594d6292"
+    },
+    "ai/scripts/check-actions-pinned.mjs": {
+      "owner": "kit",
+      "sha": "1efd1c218bde5f41"
+    },
+    "ai/scripts/check-boundaries.mjs": {
+      "owner": "kit",
+      "sha": "4487a229cfb32c3b"
+    },
+    "ai/scripts/classify-change.mjs": {
+      "owner": "kit",
+      "sha": "d965edcc2c9e04ad"
+    },
+    "ai/scripts/doctor.mjs": {
+      "owner": "kit",
+      "sha": "974d998f1904a794"
+    },
+    "ai/scripts/handoff.sh": {
+      "owner": "kit",
+      "sha": "9d20e914b19fad32"
+    },
+    "ai/scripts/hotspots.mjs": {
+      "owner": "kit",
+      "sha": "73384a3d4fec0076"
+    },
+    "ai/scripts/lib/artifacts.mjs": {
+      "owner": "kit",
+      "sha": "d882b94c2f611213"
+    },
+    "ai/scripts/lib/config.mjs": {
+      "owner": "kit",
+      "sha": "61e5b6f34f99b0a5"
+    },
+    "ai/scripts/lib/glob.mjs": {
+      "owner": "kit",
+      "sha": "3f175ab27b4f821e"
+    },
+    "ai/scripts/metrics.mjs": {
+      "owner": "kit",
+      "sha": "cc7032336d29ade2"
+    },
+    "ai/scripts/mutate.mjs": {
+      "owner": "kit",
+      "sha": "efb7a6b0c069959c"
+    },
+    "ai/scripts/new-work.sh": {
+      "owner": "kit",
+      "sha": "2683063f7aee7e63"
+    },
+    "ai/scripts/plan-drift.mjs": {
+      "owner": "kit",
+      "sha": "18befb0a3b4c3bfe"
+    },
+    "ai/scripts/rollback.sh": {
+      "owner": "kit",
+      "sha": "9bfc77a9cf045bf8"
+    },
+    "ai/scripts/status.mjs": {
+      "owner": "kit",
+      "sha": "3c70f363b2a62ba1"
+    },
+    "ai/scripts/test-lock.sh": {
+      "owner": "kit",
+      "sha": "ac35d84254808376"
+    },
+    "ai/scripts/triage-build.sh": {
+      "owner": "kit",
+      "sha": "0b3ebd8bdd6f3ad0"
+    },
+    "ai/scripts/validate-review.mjs": {
+      "owner": "kit",
+      "sha": "ddb68480efadb79c"
+    },
+    "ai/scripts/verify-gate.mjs": {
+      "owner": "kit",
+      "sha": "93be92760603cf69"
+    },
+    "ai/scripts/worktree.sh": {
+      "owner": "kit",
+      "sha": "eb7aaa55e676769b"
+    },
+    "ai/templates/adr.md": {
+      "owner": "kit",
+      "sha": "61d9f89e3f8f4693"
+    },
+    "ai/templates/change-brief.md": {
+      "owner": "kit",
+      "sha": "f6d67fc6ae278211"
+    },
+    "ai/templates/decision-map.md": {
+      "owner": "kit",
+      "sha": "b6263ec7daf31b91"
+    },
+    "ai/templates/eval.json": {
+      "owner": "kit",
+      "sha": "c99b427a72da73db"
+    },
+    "ai/templates/incident.md": {
+      "owner": "kit",
+      "sha": "dac5ea4cf7d5fd13"
+    },
+    "ai/templates/intent.md": {
+      "owner": "kit",
+      "sha": "7e44fbd40dce0801"
+    },
+    "ai/templates/plan.md": {
+      "owner": "kit",
+      "sha": "2056570db7677e63"
+    },
+    "ai/templates/progress.md": {
+      "owner": "kit",
+      "sha": "9263117e8c0d5338"
+    },
+    "ai/templates/spec.md": {
+      "owner": "kit",
+      "sha": "25e6b260e1c3d7c4"
+    },
+    ".githooks/commit-msg": {
+      "owner": "kit",
+      "sha": "dc67abd7a5169f2a"
+    },
+    ".githooks/pre-commit": {
+      "owner": "kit",
+      "sha": "38920d4d31e2231c"
+    },
+    "ai/policy/risk-routing.json": {
+      "owner": "project",
+      "sha": "f27f61e914e063c1"
+    },
+    "ai/policy/boundaries.json": {
+      "owner": "project",
+      "sha": "4428b0125fa3e6c5"
+    },
+    "ai/policy/guardrail-paths.txt": {
+      "owner": "project",
+      "sha": "ffa33c04e3807950"
+    },
+    "ai/policy/protected-paths.txt": {
+      "owner": "project",
+      "sha": "13c55093fef5e382"
+    },
+    "ai/stack.mk": {
+      "owner": "project",
+      "sha": "26bdfc1786381f4b"
+    },
+    "ai/config.json": {
+      "owner": "project",
+      "sha": "5f1eee4f283b6336"
+    },
+    "AGENTS.md": {
+      "owner": "project",
+      "sha": "ebe6402938f99b0c"
+    },
+    "GLOSSARY.md": {
+      "owner": "project",
+      "sha": "b08f36b1986af431"
+    },
+    "REVIEW.md": {
+      "owner": "project",
+      "sha": "5efc55f0bde6825e"
+    },
+    "intent/README.md": {
+      "owner": "project",
+      "sha": "76ac8ef5f2b0e548"
+    },
+    "docs/DATA-ACCESS.md": {
+      "owner": "project",
+      "sha": "71ed9666e38b190f"
+    },
+    "docs/GATES.md": {
+      "owner": "project",
+      "sha": "f28838ff88ae6a00"
+    },
+    "docs/INTEGRATIONS.md": {
+      "owner": "project",
+      "sha": "b7c1650f4a2b5a81"
+    },
+    "docs/METRICS.md": {
+      "owner": "project",
+      "sha": "9e149e83e8dad81d"
+    },
+    "docs/PLAYBOOK.md": {
+      "owner": "project",
+      "sha": "ebe206d64a925a2a"
+    },
+    "docs/PROJECT-PROFILE.md": {
+      "owner": "project",
+      "sha": "6080fcc506bfe2ee"
+    },
+    "docs/RISK-TIERS.md": {
+      "owner": "project",
+      "sha": "1cb4b40e708a83bd"
+    },
+    "docs/ROLES.md": {
+      "owner": "project",
+      "sha": "9623eec8e69cb39d"
+    },
+    "docs/SOURCE-OF-TRUTH.md": {
+      "owner": "project",
+      "sha": "6f79ac91f61b1752"
+    },
+    "docs/TOOLS.md": {
+      "owner": "project",
+      "sha": "9cc823319a5d5f3a"
+    },
+    "docs/adr/0001-record-decisions-in-repo.md": {
+      "owner": "project",
+      "sha": "0c9de6f1bdf16387"
+    },
+    "docs/adr/0002-agents-cannot-edit-guardrails.md": {
+      "owner": "project",
+      "sha": "47051f292956b41d"
+    },
+    "docs/adr/0003-risk-tiers.md": {
+      "owner": "project",
+      "sha": "21c44322a5c5a79f"
+    },
+    "docs/adr/README.md": {
+      "owner": "project",
+      "sha": "63f451fc017e35a8"
+    },
+    "docs/design/DESIGN-SYSTEM.md": {
+      "owner": "project",
+      "sha": "0683ab60d0c41b53"
+    },
+    "docs/design/UX.md": {
+      "owner": "project",
+      "sha": "5263e813d13706f5"
+    },
+    "docs/lessons/README.md": {
+      "owner": "project",
+      "sha": "cb838fc673dd0495"
+    },
+    "docs/policies/compliance.md": {
+      "owner": "project",
+      "sha": "66fc54febddcaf98"
+    },
+    "docs/policies/security.md": {
+      "owner": "project",
+      "sha": "c23a4047ba53e825"
+    },
+    ".claude/agents/adversarial-reviewer.md": {
+      "owner": "kit",
+      "sha": "8ea79882a9fbf9f1"
+    },
+    ".claude/agents/code-reviewer.md": {
+      "owner": "kit",
+      "sha": "d9bee619c03bf7b1"
+    },
+    ".claude/agents/researcher.md": {
+      "owner": "kit",
+      "sha": "ea46cc9020727b6a"
+    },
+    ".claude/agents/simplifier.md": {
+      "owner": "kit",
+      "sha": "42c36bc3f1275ae2"
+    },
+    ".claude/agents/spec-reviewer.md": {
+      "owner": "kit",
+      "sha": "3390c49287905784"
+    },
+    ".claude/agents/verifier.md": {
+      "owner": "kit",
+      "sha": "842cac710f6afbfd"
+    },
+    ".claude/commands/brief.md": {
+      "owner": "kit",
+      "sha": "88b821227a4a72f5"
+    },
+    ".claude/commands/build.md": {
+      "owner": "kit",
+      "sha": "594de9ab67c7bf9e"
+    },
+    ".claude/commands/fix-bug.md": {
+      "owner": "kit",
+      "sha": "66a3407672966c8a"
+    },
+    ".claude/commands/grill.md": {
+      "owner": "kit",
+      "sha": "01041d4f49d0caec"
+    },
+    ".claude/commands/handoff.md": {
+      "owner": "kit",
+      "sha": "5b0057b4cf50b04e"
+    },
+    ".claude/commands/incident.md": {
+      "owner": "kit",
+      "sha": "78ae25d49c4b9d56"
+    },
+    ".claude/commands/intent.md": {
+      "owner": "kit",
+      "sha": "11f50c5397d2880e"
+    },
+    ".claude/commands/learn.md": {
+      "owner": "kit",
+      "sha": "4432779fab37f5fb"
+    },
+    ".claude/commands/plan-decisions.md": {
+      "owner": "kit",
+      "sha": "1ecb4ff7a9e5338a"
+    },
+    ".claude/commands/plan.md": {
+      "owner": "kit",
+      "sha": "408211e289a5167a"
+    },
+    ".claude/commands/pr-green.md": {
+      "owner": "kit",
+      "sha": "98a5b8afc2a25059"
+    },
+    ".claude/commands/retro.md": {
+      "owner": "kit",
+      "sha": "57450ddb20107aeb"
+    },
+    ".claude/commands/review.md": {
+      "owner": "kit",
+      "sha": "d113e3ea60fe93a6"
+    },
+    ".claude/commands/spec.md": {
+      "owner": "kit",
+      "sha": "2fff2975118c9858"
+    },
+    ".claude/commands/status.md": {
+      "owner": "kit",
+      "sha": "a4c9d0dbe4cdf403"
+    },
+    ".claude/commands/verify.md": {
+      "owner": "kit",
+      "sha": "f529fa75366680be"
+    },
+    ".claude/hooks/guard-bash.mjs": {
+      "owner": "kit",
+      "sha": "adcd978061e3938f"
+    },
+    ".claude/hooks/guard-secrets.mjs": {
+      "owner": "kit",
+      "sha": "db66d33c1800b989"
+    },
+    ".claude/hooks/lib.mjs": {
+      "owner": "kit",
+      "sha": "4fd1d820b60e8729"
+    },
+    ".claude/hooks/post-edit.mjs": {
+      "owner": "kit",
+      "sha": "3f28fa28d0ccc2f1"
+    },
+    ".claude/hooks/production-gate.mjs": {
+      "owner": "kit",
+      "sha": "d923e901431308dc"
+    },
+    ".claude/hooks/protect-paths.mjs": {
+      "owner": "kit",
+      "sha": "40232e07767ac23d"
+    },
+    ".claude/hooks/session-start.mjs": {
+      "owner": "kit",
+      "sha": "c896ebb4943e929c"
+    },
+    ".claude/hooks/test-lock.mjs": {
+      "owner": "kit",
+      "sha": "e24a9e2e2b5810ad"
+    },
+    ".claude/hooks/verify-before-done.mjs": {
+      "owner": "kit",
+      "sha": "f93754e1de34f6e9"
+    },
+    ".claude/skills/codebase-design/SKILL.md": {
+      "owner": "kit",
+      "sha": "b26752c096b2544a"
+    },
+    ".claude/skills/compliance-gdpr/SKILL.md": {
+      "owner": "kit",
+      "sha": "4023949e3fe74876"
+    },
+    ".claude/skills/domain-grill/SKILL.md": {
+      "owner": "kit",
+      "sha": "bf60fae92d82f746"
+    },
+    ".claude/skills/incident-to-intent/SKILL.md": {
+      "owner": "kit",
+      "sha": "7efdbf3d58e7299f"
+    },
+    ".claude/skills/intent-writer/SKILL.md": {
+      "owner": "kit",
+      "sha": "8cf33268f2d40119"
+    },
+    ".claude/skills/retro/SKILL.md": {
+      "owner": "kit",
+      "sha": "66cf07e00abf9a37"
+    },
+    ".claude/skills/secure-api-review/SKILL.md": {
+      "owner": "kit",
+      "sha": "f67b5d142d40ca62"
+    },
+    ".claude/skills/spec-writer/SKILL.md": {
+      "owner": "kit",
+      "sha": "085d97ac2ed006b3"
+    },
+    ".claude/skills/test-design/SKILL.md": {
+      "owner": "kit",
+      "sha": "fd468886ba2afe28"
+    },
+    ".claude/skills/ux-ui-guidelines/SKILL.md": {
+      "owner": "kit",
+      "sha": "ce1cadd74f1268d5"
+    },
+    ".claude/tests/hooks.test.mjs": {
+      "owner": "kit",
+      "sha": "b9b436ca1081d863"
+    },
+    ".claude/settings.json": {
+      "owner": "kit",
+      "sha": "5bb75827e7d11280"
+    },
+    ".claude/commands/bootstrap.md": {
+      "owner": "kit",
+      "sha": "d3407979e859ed7a"
+    },
+    "CLAUDE.md": {
+      "owner": "project",
+      "sha": "a16ca8052a25b580"
+    },
+    ".cursor/rules/agents.mdc": {
+      "owner": "kit",
+      "sha": "05712428ce88f8bf"
+    },
+    ".github/copilot-instructions.md": {
+      "owner": "kit",
+      "sha": "fe58c2dc5848d1e9"
+    },
+    "docs/agents/codex.md": {
+      "owner": "project",
+      "sha": "c8e05665eb7be1c2"
+    },
+    ".github/workflows/ci.yml": {
+      "owner": "kit",
+      "sha": "6a10129c02b131c8"
+    },
+    ".github/workflows/claude-review.yml": {
+      "owner": "kit",
+      "sha": "adcd0bc87d938cca"
+    },
+    ".github/workflows/deploy.yml": {
+      "owner": "kit",
+      "sha": "60b77001736c27e6"
+    },
+    ".github/workflows/evals.yml": {
+      "owner": "kit",
+      "sha": "bfb5c0e9537c904b"
+    },
+    ".github/workflows/maintain.yml": {
+      "owner": "kit",
+      "sha": "6d14131756c66032"
+    },
+    ".github/workflows/spec-from-intent.yml": {
+      "owner": "kit",
+      "sha": "f0da8fc0722453e4"
+    },
+    ".github/CODEOWNERS": {
+      "owner": "project",
+      "sha": "41a6aa20cc4329c1"
+    },
+    ".github/pull_request_template.md": {
+      "owner": "project",
+      "sha": "2f844a958ffff141"
+    },
+    "ai/factory/README.md": {
+      "owner": "kit",
+      "sha": "4717c2cfbe57358f"
+    },
+    "ai/factory/controller.mjs": {
+      "owner": "kit",
+      "sha": "914e8ff0d9d9dc3d"
+    },
+    "ai/factory/controller.test.mjs": {
+      "owner": "kit",
+      "sha": "462695333a3761e7"
+    },
+    "ai/factory/policy.json": {
+      "owner": "kit",
+      "sha": "df469442c14718f0"
+    },
+    ".github/workflows/factory.yml": {
+      "owner": "kit",
+      "sha": "a7eda816d2426886"
+    },
+    "Makefile": {
+      "owner": "project",
+      "sha": "dfdaa79f00bbfbd4"
+    }
+  }
+}

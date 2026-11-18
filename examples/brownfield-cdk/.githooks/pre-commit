@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Commit-time checks (heavier than per-edit agent hooks, lighter than CI). For humans AND agents.
+# Installed by `make setup` (git config core.hooksPath .githooks). Local hooks can be bypassed:
+# CI repeats every mandatory check.
+set -euo pipefail
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[[ -z "$staged" ]] && exit 0
+
+# 1. Frozen and generated paths.
+while IFS= read -r pattern; do
+  [[ -z "$pattern" || "$pattern" == \#* ]] && continue
+  prefix="${pattern%\*\*}"
+  if echo "$staged" | grep -q "^${prefix}"; then
+    if [[ "$prefix" == *generated* ]] && [[ "${ALLOW_GENERATED:-}" == 1 ]]; then continue; fi
+    echo "pre-commit: '$prefix' is protected (ai/policy/protected-paths.txt)." >&2
+    echo "  generated: regenerate, then ALLOW_GENERATED=1 git commit · frozen: needs an intent.md and code-owner sign-off" >&2
+    exit 1
+  fi
+done < ai/policy/protected-paths.txt
+
+# 2. Credentials in the diff, or secret files staged.
+if git diff --cached -U0 | grep -E '^\+' | grep -qE 'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|sk-ant-[A-Za-z0-9-]{20,}|xox[abp]-[A-Za-z0-9-]{10,}'; then
+  echo "pre-commit: credential-like string in staged diff. Use a secret manager." >&2; exit 1
+fi
+if echo "$staged" | grep -qE '(^|/)\.env($|\.)|(^|/)secrets/'; then
+  echo "pre-commit: .env or secrets/ file staged." >&2; exit 1
+fi
+
+# 3. Fast per-file check on staged files (the same one the agent's post-edit hook runs).
+for f in $staged; do
+  [[ -f "$f" ]] || continue
+  make -s ai-check-file FILE="$f" >/dev/null 2>&1 || make -s -f ai/ai.mk ai-check-file FILE="$f" >/dev/null || {
+    echo "pre-commit: check failed for $f (make ai-check-file FILE=$f)" >&2; exit 1; }
+done
+exit 0

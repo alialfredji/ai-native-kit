@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(make verify)",
+      "Bash(make build)",
+      "Bash(make test)",
+      "Bash(make itest)",
+      "Bash(make lint)",
+      "Bash(make e2e)",
+      "Bash(make policy)",
+      "Bash(make status)",
+      "Bash(make ai-build)",
+      "Bash(make ai-test)",
+      "Bash(make ai-itest)",
+      "Bash(make ai-lint)",
+      "Bash(make ai-e2e)",
+      "Bash(make ai-policy)",
+      "Bash(make ai-hooktest)",
+      "Bash(make ai-verify)",
+      "Bash(make ai-check-file:*)",
+      "Bash(make ai-classify)",
+      "Bash(make ai-status)",
+      "Bash(make ai-new:*)",
+      "Bash(make ai-handoff:*)",
+      "Bash(make ai-metrics)",
+      "Bash(make ai-hotspots)",
+      "Bash(make ai-mutate:*)",
+      "Bash(make ai-doctor)",
+      "Bash(make -f ai/ai.mk:*)",
+      "Bash(node ai/scripts/:*)",
+      "Bash(./ai/scripts/new-work.sh:*)",
+      "Bash(./ai/scripts/handoff.sh:*)",
+      "Bash(./ai/scripts/test-lock.sh lock:*)",
+      "Bash(./ai/scripts/test-lock.sh status)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git switch:*)",
+      "Bash(git checkout -b:*)",
+      "Bash(git worktree:*)",
+      "Bash(git blame:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh run view:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(npm install:*)",
+      "Bash(pip install:*)",
+      "Bash(./ai/scripts/test-lock.sh unlock)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git commit --no-verify:*)",
+      "Bash(git push --no-verify:*)",
+      "Bash(npm publish:*)",
+      "Edit(./ai/**)",
+      "Write(./ai/**)",
+      "Edit(./.claude/hooks/**)",
+      "Write(./.claude/hooks/**)",
+      "Edit(./.claude/tests/**)",
+      "Write(./.claude/tests/**)",
+      "Edit(./.claude/settings.json)",
+      "Write(./.claude/settings.json)",
+      "Edit(./.claude/settings.local.json)",
+      "Write(./.claude/settings.local.json)",
+      "Edit(./.claude/state/**)",
+      "Write(./.claude/state/**)",
+      "Edit(./.githooks/**)",
+      "Write(./.githooks/**)",
+      "Edit(./.github/workflows/**)",
+      "Write(./.github/workflows/**)",
+      "Edit(./.github/CODEOWNERS)",
+      "Write(./.github/CODEOWNERS)",
+      "Edit(./.mcp.json)",
+      "Write(./.mcp.json)",
+      "Edit(./REVIEW.md)",
+      "Write(./REVIEW.md)",
+      "Edit(./managed-settings/**)",
+      "Write(./managed-settings/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.mjs\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-paths.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-secrets.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/test-lock.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/production-gate.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-edit.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify-before-done.mjs\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  },
+  "enableAllProjectMcpServers": false
+}

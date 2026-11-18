@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Plan adherence: code commits need "Work: NNNN" and must match its plan.md/brief.md (or update it).
+set -euo pipefail
+node ai/scripts/plan-drift.mjs --msg "$1" >/dev/null

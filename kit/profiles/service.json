@@ -1,0 +1,28 @@
+{
+  "name": "service",
+  "focus": "critical journeys, access control, isolation between customers, data correctness, recovery",
+  "escalate_when": "money, sensitive data, complex permissions or external integrations enter",
+  "checks": {
+    "A": [
+      "targeted unit tests",
+      "verify"
+    ],
+    "B": [
+      "integration tests on the real request path",
+      "consumer compatibility"
+    ],
+    "C": [
+      "cross-account negative tests",
+      "rehearsed rollback / forward repair",
+      "owner sign-off"
+    ]
+  },
+  "triggers": [],
+  "include": {
+    "design": true,
+    "compliance": true,
+    "maintain": true,
+    "deploy": true,
+    "managed_settings": false
+  }
+}

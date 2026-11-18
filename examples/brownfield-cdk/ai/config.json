@@ -1,0 +1,16 @@
+{
+  "kit_version": "0.3.0",
+  "project": "orders-infra",
+  "profile": "service",
+  "mode": "brownfield",
+  "stacks": [
+    "aws-cdk"
+  ],
+  "agents": [
+    "claude",
+    "codex"
+  ],
+  "verify_cmd": "make -s -f ai/ai.mk ai-verify",
+  "check_file_cmd": "make -s -f ai/ai.mk ai-check-file FILE={file}",
+  "code_dirs": "^(src|test|tests|lib|app|packages|infra|cdk|bin)/"
+}

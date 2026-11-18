@@ -1,0 +1,4 @@
+{
+  "$comment": "Forbidden import edges. ai/scripts/check-boundaries.mjs fails on any match. Start empty in brownfield; add one rule per real violation that hurt. Owner: tech lead.",
+  "rules": []
+}

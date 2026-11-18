@@ -1,0 +1,48 @@
+# Autonomy tiered by environment. dev: free-running. staging: automatic after CI. production:
+# agent prepares the release, a release manager authorizes it (GitHub environment protection).
+# The agent can act up to the production gate and cannot pass it.
+name: deploy
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      rollback_rehearsal:
+        description: "Rehearse rollback in staging"
+        type: boolean
+        default: false
+  schedule:
+    - cron: '0 6 * * 1'   # weekly rollback rehearsal in staging
+
+permissions:
+  contents: read
+  id-token: write          # short-lived OIDC credentials, no standing secrets
+
+jobs:
+  staging:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: make -f ai/ai.mk ai-verify
+      - run: echo "deploy ${{ github.ref_name }} to staging (wire to your platform)"
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production  # configure "Required reviewers" = release managers in repo settings
+    env:
+      RELEASE_APPROVAL: ${{ github.run_id }}   # present only after environment approval
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: echo "deploy ${{ github.ref_name }} to production (wire to your platform)"
+
+  rollback-rehearsal:
+    if: github.event_name == 'schedule' || inputs.rollback_rehearsal
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0 }
+      - run: ./ai/scripts/rollback.sh staging

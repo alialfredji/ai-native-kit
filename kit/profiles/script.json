@@ -1,0 +1,46 @@
+{
+  "name": "script",
+  "focus": "known inputs, meaningful output checks, clear errors, safe reruns",
+  "escalate_when": "it modifies files, sends messages, spends money or uses credentials",
+  "checks": {
+    "A": [
+      "dry run shows exact targets",
+      "second run is safe (idempotent)"
+    ],
+    "B": [
+      "synthetic temp-dir fixture",
+      "permission and missing-input errors"
+    ],
+    "C": [
+      "explicit target allowlist",
+      "human confirms target list before real run"
+    ]
+  },
+  "triggers": [
+    {
+      "id": "destructive-script",
+      "tier": "C",
+      "paths": [],
+      "content": [
+        "rm -rf",
+        "unlink(",
+        "rmtree",
+        "shutil.rmtree",
+        "--delete"
+      ],
+      "checks": [
+        "dry-run mode",
+        "target allowlist",
+        "restore plan"
+      ],
+      "owner": "script owner"
+    }
+  ],
+  "include": {
+    "design": false,
+    "compliance": false,
+    "maintain": false,
+    "deploy": false,
+    "managed_settings": false
+  }
+}

@@ -1,0 +1,43 @@
+# Stage 2 automation: merging an accepted intent.md opens spec.md as a PR, non-interactively.
+# Do this only after running /spec by hand a few times and trusting the output.
+name: spec-from-intent
+on:
+  push:
+    branches: [main]
+    paths: ['intent/**/intent.md']
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  spec:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 2 }
+      - run: npm install -g @anthropic-ai/claude-code@2.1.326
+      - name: find accepted intents without a spec
+        id: find
+        run: |
+          ids=""
+          for f in $(git diff --name-only HEAD~1 HEAD -- 'intent/*/intent.md'); do
+            d=$(dirname "$f")
+            grep -q '^status: accepted' "$f" && [ ! -f "$d/spec.md" ] && ids="$ids $(basename "$d" | cut -c1-4)"
+          done
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+      - name: draft specs
+        if: steps.find.outputs.ids != ''
+        run: |
+          for id in ${{ steps.find.outputs.ids }}; do
+            claude -p "/spec $id" --allowedTools "Read,Grep,Glob,Write(intent/**)" --output-format text
+          done
+      - uses: peter-evans/create-pull-request@c5a7806660adbe173f04e3e038b0ccdcd758773c # v6
+        if: steps.find.outputs.ids != ''
+        with:
+          branch: spec/auto-${{ github.run_id }}
+          title: "spec: draft for${{ steps.find.outputs.ids }}"
+          body: "Drafted from accepted intent.md by Claude. Product owner: review, resolve flagged concerns with policy owners, then set `build_decision`. A human always makes the build decision."
+          labels: spec, needs-product-owner
