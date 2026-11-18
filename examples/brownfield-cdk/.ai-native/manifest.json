@@ -1,5 +1,5 @@
 {
-  "kit_version": "0.3.0",
+  "kit_version": "0.4.0",
   "options": {
     "name": "orders-infra",
     "profile": "service",
@@ -17,7 +17,7 @@
   "files": {
     "ai/ai.mk": {
       "owner": "kit",
-      "sha": "19f25092f46762f1"
+      "sha": "6d2792ccee407cb3"
     },
     "ai/evals/README.md": {
       "owner": "kit",
@@ -87,6 +87,14 @@
       "owner": "kit",
       "sha": "3fdac39dd281bb91"
     },
+    "ai/schemas/decisions.schema.json": {
+      "owner": "kit",
+      "sha": "f371608ea14e00c7"
+    },
+    "ai/schemas/findings.schema.json": {
+      "owner": "kit",
+      "sha": "07a7ec6020e3b191"
+    },
     "ai/schemas/review-report.schema.json": {
       "owner": "kit",
       "sha": "a35749e3594d6292"
@@ -105,7 +113,7 @@
     },
     "ai/scripts/doctor.mjs": {
       "owner": "kit",
-      "sha": "974d998f1904a794"
+      "sha": "867e733743626889"
     },
     "ai/scripts/handoff.sh": {
       "owner": "kit",
@@ -138,6 +146,10 @@
     "ai/scripts/new-work.sh": {
       "owner": "kit",
       "sha": "2683063f7aee7e63"
+    },
+    "ai/scripts/onboarding.mjs": {
+      "owner": "kit",
+      "sha": "75354192dcf975ef"
     },
     "ai/scripts/plan-drift.mjs": {
       "owner": "kit",
@@ -203,6 +215,10 @@
       "owner": "kit",
       "sha": "9263117e8c0d5338"
     },
+    "ai/templates/review.html": {
+      "owner": "kit",
+      "sha": "0b2f1a52c301aeea"
+    },
     "ai/templates/spec.md": {
       "owner": "kit",
       "sha": "25e6b260e1c3d7c4"
@@ -225,7 +241,7 @@
     },
     "ai/policy/guardrail-paths.txt": {
       "owner": "project",
-      "sha": "ffa33c04e3807950"
+      "sha": "3e52c213f229bcad"
     },
     "ai/policy/protected-paths.txt": {
       "owner": "project",
@@ -237,11 +253,11 @@
     },
     "ai/config.json": {
       "owner": "project",
-      "sha": "2d87748b2c5f4de3"
+      "sha": "f9b4fa604b0d1057"
     },
     "AGENTS.md": {
       "owner": "project",
-      "sha": "31bbc052fd65b2f2"
+      "sha": "6081f3868117f372"
     },
     "GLOSSARY.md": {
       "owner": "project",
@@ -271,6 +287,10 @@
       "owner": "project",
       "sha": "4b25cfbf7c6e1ab0"
     },
+    "docs/ONBOARDING.md": {
+      "owner": "project",
+      "sha": "0ed75691fcd8ec16"
+    },
     "docs/PLAYBOOK.md": {
       "owner": "project",
       "sha": "6b60233275158f71"
@@ -293,7 +313,7 @@
     },
     "docs/TOOLS.md": {
       "owner": "project",
-      "sha": "b2aefe89eeafd0c5"
+      "sha": "985263c2cd75f6d5"
     },
     "docs/adr/0001-record-decisions-in-repo.md": {
       "owner": "project",
@@ -363,6 +383,10 @@
       "owner": "kit",
       "sha": "551b1fb1368fc2ef"
     },
+    ".claude/commands/confirm.md": {
+      "owner": "kit",
+      "sha": "ae1c5d513b3e8fef"
+    },
     ".claude/commands/fix-bug.md": {
       "owner": "kit",
       "sha": "460748194b7e9277"
@@ -421,7 +445,7 @@
     },
     ".claude/hooks/guard-bash.mjs": {
       "owner": "kit",
-      "sha": "adcd978061e3938f"
+      "sha": "322971ba2c902dad"
     },
     ".claude/hooks/guard-secrets.mjs": {
       "owner": "kit",
@@ -475,6 +499,10 @@
       "owner": "kit",
       "sha": "8cf33268f2d40119"
     },
+    ".claude/skills/project-onboarding/SKILL.md": {
+      "owner": "kit",
+      "sha": "616691fccf87cde3"
+    },
     ".claude/skills/retro/SKILL.md": {
       "owner": "kit",
       "sha": "66cf07e00abf9a37"
@@ -497,15 +525,15 @@
     },
     ".claude/tests/hooks.test.mjs": {
       "owner": "kit",
-      "sha": "147ef82d91a4abd1"
+      "sha": "62680238f18e8db5"
     },
     ".claude/settings.json": {
       "owner": "kit",
-      "sha": "396acf1f9a84276a"
+      "sha": "4f7dc598e974d3b8"
     },
     ".claude/commands/onboard.md": {
       "owner": "kit",
-      "sha": "87f4634345673fab"
+      "sha": "5fdf203bd9e106bc"
     },
     "docs/agents/codex.md": {
       "owner": "project",

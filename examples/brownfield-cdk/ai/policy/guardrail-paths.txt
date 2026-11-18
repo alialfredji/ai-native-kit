@@ -13,4 +13,6 @@ ai/**
 .github/CODEOWNERS
 .mcp.json
 REVIEW.md
+onboarding/decisions.json
+onboarding/applied.json
 managed-settings/**

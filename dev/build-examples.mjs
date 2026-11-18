@@ -28,6 +28,8 @@ patch(agents, '<!-- Add one line when an agent makes the same mistake twice (/le
   '- Node test runner: pass files explicitly (globs in package.json), directory args differ across Node versions.\n' +
   '- `fetch` in integration tests needs `127.0.0.1`, not `localhost` (IPv6 resolution on CI).\n' +
   '- Log only via `src/lib/log.mjs`; never `console.*` in `src/` (lint enforces).');
+// Render the demo onboarding round so the review page can be opened straight from the example.
+execFileSync(process.execPath, [join(sample, 'ai/scripts/onboarding.mjs'), 'render'], { cwd: sample, encoding: 'utf8' });
 const adr = join(sample, 'docs/adr/README.md');
 writeFileSync(adr, readFileSync(adr, 'utf8').trimEnd() + '\n| [0004](0004-auth-at-the-gateway.md) | Authentication happens at the API gateway | accepted |\n| [0005](0005-zero-runtime-dependencies.md) | Zero runtime dependencies | accepted |\n');
 

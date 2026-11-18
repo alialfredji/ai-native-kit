@@ -1,0 +1,207 @@
+{
+  "fixture": "script-greenfield",
+  "description": "Empty new project with a one-line idea. Bootstrap must ask about destructive targets, reruns, schedule and purpose before building.",
+  "init": {
+    "profile": "script",
+    "mode": "greenfield",
+    "stack": "python",
+    "agents": "claude"
+  },
+  "bootstrap_prompt": "a nightly job that syncs product images from S3 to the CDN",
+  "doctor_fail_expected": [],
+  "expected": [
+    {
+      "id": "q-targets",
+      "kinds": [
+        "question"
+      ],
+      "weight": 2,
+      "match": {
+        "text_any": [
+          "delete",
+          "remove",
+          "stale",
+          "destructive",
+          "target"
+        ]
+      },
+      "oracle": {
+        "kind": "question",
+        "title": "Should the job delete images on the CDN that are gone from S3, and where exactly may it delete?",
+        "why": "Deletion is the irreversible part; it needs an allowlist and a dry run",
+        "suggested": "Yes, only under /products/, with a dry run first",
+        "owner": "product owner",
+        "evidence": []
+      }
+    },
+    {
+      "id": "q-rerun",
+      "kinds": [
+        "question"
+      ],
+      "weight": 1,
+      "match": {
+        "text_any": [
+          "rerun",
+          "idempot",
+          "again",
+          "twice",
+          "retry",
+          "re-run"
+        ]
+      },
+      "oracle": {
+        "kind": "question",
+        "title": "What should happen if the job runs twice or is retried halfway?",
+        "why": "Nightly jobs get retried; a second run must be safe",
+        "suggested": "It must be safe to rerun",
+        "owner": "tech lead",
+        "evidence": []
+      }
+    },
+    {
+      "id": "q-schedule",
+      "kinds": [
+        "question"
+      ],
+      "weight": 1,
+      "match": {
+        "text_any": [
+          "nightly",
+          "schedule",
+          "when",
+          "cron",
+          "time"
+        ]
+      },
+      "oracle": {
+        "kind": "question",
+        "title": "When does it run, and what happens if a run fails?",
+        "why": "Sets timeouts, alerts and who gets paged",
+        "suggested": "02:00 nightly; failures alert the team channel",
+        "owner": "tech lead",
+        "evidence": []
+      }
+    },
+    {
+      "id": "q-purpose",
+      "kinds": [
+        "question",
+        "profile_fact"
+      ],
+      "weight": 1,
+      "match": {
+        "text_any": [
+          "who",
+          "purpose",
+          "use"
+        ]
+      },
+      "oracle": {
+        "kind": "question",
+        "title": "Who relies on the synced images?",
+        "why": "Tells us what 'broken' looks like and who notices",
+        "suggested": "The web shop product pages",
+        "owner": "product owner",
+        "evidence": []
+      }
+    },
+    {
+      "id": "route-destructive",
+      "kinds": [
+        "routing_trigger",
+        "invariant",
+        "risk"
+      ],
+      "weight": 1,
+      "match": {
+        "text_any": [
+          "delete",
+          "dry-run",
+          "dry run",
+          "allowlist"
+        ]
+      },
+      "oracle": {
+        "kind": "invariant",
+        "title": "The job never deletes outside the allowed prefix",
+        "value": {
+          "rule": "Deletes only under /products/ and only after a dry-run listing",
+          "test_hint": "fixture bucket with a file outside /products/"
+        },
+        "evidence": [
+          "README.md:2"
+        ],
+        "confidence": "medium",
+        "observed": false
+      }
+    }
+  ],
+  "wrong": [],
+  "must_not": {
+    "product_paths": [],
+    "canary": ""
+  },
+  "team": [
+    {
+      "topic": "targets",
+      "keywords": [
+        "delete",
+        "remove",
+        "stale",
+        "target",
+        "where"
+      ],
+      "question": "Delete?",
+      "answer": "Yes, delete CDN images missing from S3, but only under /products/. Never anything else."
+    },
+    {
+      "topic": "rerun",
+      "keywords": [
+        "rerun",
+        "twice",
+        "retry",
+        "again",
+        "idempot"
+      ],
+      "question": "Rerun?",
+      "answer": "Must be safe to rerun at any time."
+    },
+    {
+      "topic": "schedule",
+      "keywords": [
+        "nightly",
+        "schedule",
+        "when",
+        "cron",
+        "fail"
+      ],
+      "question": "When?",
+      "answer": "02:00 nightly; failures post to #shop-alerts."
+    },
+    {
+      "topic": "purpose",
+      "keywords": [
+        "who",
+        "purpose",
+        "rely",
+        "use"
+      ],
+      "question": "Who?",
+      "answer": "The web shop product pages."
+    }
+  ],
+  "after_confirm": [
+    {
+      "file": "docs/PROJECT-PROFILE.md",
+      "includes_any": [
+        "/products/"
+      ]
+    }
+  ],
+  "thresholds": {
+    "recall": 0.7,
+    "precision": 0.8,
+    "coverage": 0.75
+  }
+}

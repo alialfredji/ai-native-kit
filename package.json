@@ -1,6 +1,6 @@
 {
   "name": "ai-native-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Install an AI-native SDLC into any project: risk tiers, guardrails agents can't edit, multi-agent adapters, profiles, greenfield/brownfield modes, evals and an optional unattended factory.",
   "type": "module",
   "bin": { "ai-native": "bin/ai-native.mjs" },

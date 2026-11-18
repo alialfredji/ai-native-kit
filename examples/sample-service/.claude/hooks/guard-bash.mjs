@@ -17,7 +17,12 @@ if (/disableAllHooks/.test(cmd)) {
   block('disabling Claude hooks is not allowed.', 'ask a human.');
 }
 
-// 2. Writing to frozen code or guardrails through the shell.
+// 2. Human-only steps: importing and applying the team's onboarding decisions.
+if (/ai-onboard-(apply|import)\b|onboarding\.mjs\s+(apply|import)\b/.test(cmd)) {
+  block('importing/applying onboarding decisions is a human step (it records team decisions and edits policy).', 'ask the human to run `make ai-onboard-import` and `make ai-onboard-apply` in their terminal, then continue with /confirm.');
+}
+
+// 3. Writing to frozen code or guardrails through the shell.
 const WRITE = /(>>?|\btee\b|\bsed\s+-i|\bperl\s+-[a-z]*i|\bmv\b|\bcp\b|\brm\b|\bchmod\b|\btruncate\b|\bln\b|\binstall\b|\bgit\s+(checkout|restore)\b|\bwriteFile|\bopen\([^)]*['"]w)/;
 const lists = [...readList('protected-paths.txt'), ...readList('guardrail-paths.txt')];
 if (WRITE.test(cmd)) {

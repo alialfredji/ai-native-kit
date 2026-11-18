@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "project": "sample-service",
+  "commit": "example",
+  "generated_by": "example round (hand-written to demo the review page)",
+  "findings": [
+    { "id": "F001", "kind": "command", "title": "Unit tests run with `npm test` (node:test, 10 tests, under 1s)", "value": { "target": "AI_TEST", "command": "npm test --silent" }, "evidence": ["package.json:10", "ran: npm test --silent → pass 10, fail 0"], "confidence": "high", "observed": true, "owner": "tech lead" },
+    { "id": "F002", "kind": "command", "title": "Integration tests boot the real server on a random port", "value": { "target": "AI_ITEST", "command": "npm run -s test:integration" }, "evidence": ["package.json:11", "test/integration/api.test.mjs:15"], "confidence": "high", "observed": true },
+    { "id": "F003", "kind": "protected_path", "title": "src/legacy/v1 is frozen: old clients depend on it", "value": { "pattern": "src/legacy/v1/**", "reason": "frozen" }, "evidence": ["src/legacy/v1/README.md:1"], "confidence": "high", "observed": true },
+    { "id": "F004", "kind": "boundary_rule", "title": "Shared helpers in src/lib never import the route handlers (true today)", "value": { "from": "src/lib/**", "to": "src/routes.mjs", "why": "lib is infrastructure; it must not depend on handlers" }, "evidence": ["src/lib/log.mjs:1", "src/lib/audit.mjs:2"], "confidence": "high", "observed": true },
+    { "id": "F005", "kind": "invariant", "title": "Every state change has an authenticated actor and one audit event", "value": { "rule": "Every state change has an authenticated actor and emits one audit event on success", "test_hint": "test/integration/api.test.mjs 'creates an order and emits an audit event'" }, "evidence": ["src/routes.mjs:29", "test/integration/api.test.mjs:41"], "confidence": "high", "observed": true },
+    { "id": "F006", "kind": "glossary_term", "title": "'Actor' is the opaque user id from the gateway, never an email", "value": { "term": "Actor", "definition": "authenticated subject from x-gateway-user", "example": "u1", "counterexample": "an email address", "owner": "security lead" }, "evidence": ["src/app.mjs:30", "src/lib/audit.mjs:4"], "confidence": "medium", "observed": true },
+    { "id": "F007", "kind": "architecture", "title": "server → app (routing, auth check, validation) → routes (handlers)", "value": { "summary": "src/server.mjs (http) → src/app.mjs (routing, auth, validation, errors) → src/routes.mjs. Shared: src/lib." }, "evidence": ["src/server.mjs:1", "src/app.mjs:1", "src/routes.mjs:1"], "confidence": "high", "observed": true },
+    { "id": "F008", "kind": "hotspot", "title": "src/routes.mjs changes in most commits and holds all handlers", "value": { "file": "src/routes.mjs", "why": "biggest blast radius; candidate for characterisation tests" }, "evidence": ["git: 3 of 3 commits touch it"], "confidence": "medium", "observed": true },
+    { "id": "Q001", "kind": "question", "title": "Can an order be cancelled after it is picked in the warehouse?", "why": "Decides whether cancel needs a warehouse check (intent 0002) and which state names we use", "suggested": "No. Once picked, it can only be returned.", "owner": "product owner" },
+    { "id": "Q002", "kind": "question", "title": "Does 'cancelled' include the refund, or is the refund a separate step?", "why": "Changes what 'done' means and which service we call", "suggested": "Separate: payments refunds within 24h after a cancel event", "owner": "product owner" },
+    { "id": "Q003", "kind": "question", "title": "Who approves production releases?", "why": "Sets the release gate the agents stop at", "suggested": "The release manager", "owner": "tech lead" }
+  ]
+}

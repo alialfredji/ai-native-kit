@@ -15,13 +15,15 @@ If it is not on this page, assume you do not have it. Ask instead of improvising
 | Lock failing test during a fix | `./ai/scripts/test-lock.sh lock <file>` |
 | Parallel session in a worktree | `make -f ai/ai.mk ai-worktree name=<branch>` |
 | Is the setup healthy? | `make -f ai/ai.mk ai-doctor` |
+| Onboarding state / next step | `make -f ai/ai.mk ai-onboard-status` · review page: `make -f ai/ai.mk ai-onboard-render` → `onboarding/review.html` |
+| Team decisions (humans only) | `make -f ai/ai.mk ai-onboard-import` · `make -f ai/ai.mk ai-onboard-apply` |
 | Metrics (with failures in the denominator) | `make -f ai/ai.mk ai-metrics` |
 | Agent evals (costs API calls) | `EVAL_TRIALS=3 make -f ai/ai.mk ai-eval` |
 | Infra diff | `npx cdk diff <stack>` |
 
 ## Agent features (Claude Code)
-- Slash commands: `/brief` `/build` `/fix-bug` `/grill` `/handoff` `/incident` `/intent` `/learn` `/onboard` `/plan` `/plan-decisions` `/pr-green` `/retro` `/review` `/spec` `/status` `/verify`
-- Skills: codebase-design · compliance-gdpr · domain-grill · incident-to-intent · intent-writer · retro · secure-api-review · spec-writer · test-design · ux-ui-guidelines
+- Slash commands: `/brief` `/build` `/confirm` `/fix-bug` `/grill` `/handoff` `/incident` `/intent` `/learn` `/onboard` `/plan` `/plan-decisions` `/pr-green` `/retro` `/review` `/spec` `/status` `/verify`
+- Skills: codebase-design · compliance-gdpr · domain-grill · incident-to-intent · intent-writer · project-onboarding · retro · secure-api-review · spec-writer · test-design · ux-ui-guidelines
 - Subagents: adversarial-reviewer · code-reviewer · researcher · simplifier · spec-reviewer · verifier
 
 ## MCP servers (`.mcp.json`, approve on first use)

@@ -1,0 +1,13 @@
+{
+  "$comment": "Scenario matrix. Deterministic checks run in CI on every change; live agent runs are opt-in (--live).",
+  "scenarios": [
+    { "id": "S1", "fixture": "node-service", "runnable_test": true },
+    { "id": "S2", "fixture": "node-monorepo", "runnable_test": true },
+    { "id": "S3", "fixture": "python-service", "runnable_test": true },
+    { "id": "S4", "fixture": "aws-cdk" },
+    { "id": "S5", "fixture": "legacy-conflicts", "runnable_test": true },
+    { "id": "S6", "fixture": "script-greenfield" },
+    { "id": "S7", "fixture": "node-service", "init": { "agents": "codex" }, "live": false, "note": "Codex-only install: AGENTS.md + git hooks + CI carry enforcement, no Claude hooks" },
+    { "id": "S8", "fixture": "node-service", "init": { "agents": "claude,codex,cursor,copilot", "ci": "none" }, "live": false, "note": "every adapter, no CI" }
+  ]
+}

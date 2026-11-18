@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Onboarding findings (written by /onboard or /bootstrap, reviewed by the team in onboarding/review.html)",
+  "type": "object",
+  "required": ["version", "project", "findings"],
+  "properties": {
+    "version": { "const": 1 },
+    "project": { "type": "string" },
+    "commit": { "type": "string" },
+    "generated_by": { "type": "string" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "title"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z][0-9]{3}$", "description": "F001 for findings, Q001 for questions" },
+          "kind": { "enum": ["command", "broken_command", "protected_path", "boundary_rule", "routing_trigger", "glossary_term", "invariant", "profile_fact", "architecture", "hotspot", "risk", "instruction_merge", "question"] },
+          "title": { "type": "string", "description": "One plain sentence a non-engineer can judge" },
+          "section": { "type": "string" },
+          "value": { "type": "object", "description": "Kind-specific payload, see docs/ONBOARDING.md" },
+          "evidence": { "type": "array", "items": { "type": "string" }, "description": "path:line, 'ran: <cmd> → <result>', or 'git: <fact>'. Required except for questions." },
+          "confidence": { "enum": ["high", "medium", "low"] },
+          "observed": { "type": "boolean", "description": "true = seen directly; false = inferred" },
+          "why": { "type": "string", "description": "questions: why the answer matters" },
+          "suggested": { "type": "string", "description": "questions: a reasonable default answer" },
+          "owner": { "type": "string", "description": "who should answer or decide" }
+        }
+      }
+    }
+  }
+}

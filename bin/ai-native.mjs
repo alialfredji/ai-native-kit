@@ -289,7 +289,9 @@ function main() {
   }
   if (cmd !== 'init' || !dir) usage();
   const target = resolve(dir);
-  const looksExisting = existsSync(target) && readdirSync(target).filter((n) => n !== '.git').length > 0;
+  // A folder with only a README/LICENSE/.gitignore is still a new project.
+  const TRIVIAL = /^(\.git|\.gitignore|\.gitattributes|\.editorconfig|README(\..*)?|LICENSE(\..*)?)$/i;
+  const looksExisting = existsSync(target) && readdirSync(target).some((n) => !TRIVIAL.test(n));
   const prev = readManifest(target)?.options ?? {};
   const opts = {
     dir,

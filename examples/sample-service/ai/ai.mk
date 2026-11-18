@@ -14,13 +14,13 @@ AI_POLICY_EXTRA ?= @true
 AI_CHECK_FILE ?= @true
 
 .PHONY: ai-setup ai-help ai-build ai-test ai-itest ai-e2e ai-lint ai-policy ai-hooktest ai-verify ai-check-file \
-        ai-factory-test ai-classify ai-status ai-new ai-handoff ai-metrics ai-hotspots ai-mutate ai-eval ai-watch ai-worktree ai-doctor
+        ai-factory-test ai-classify ai-status ai-onboard-status ai-onboard-render ai-onboard-import ai-onboard-apply ai-onboard-check ai-onboard-new-round ai-new ai-handoff ai-metrics ai-hotspots ai-mutate ai-eval ai-watch ai-worktree ai-doctor
 
 ai-setup: ## install git hooks, make scripts executable
 	git config core.hooksPath .githooks
 	chmod +x .githooks/* ai/scripts/*.sh ai/evals/*.sh 2>/dev/null || true
-	if [ -d .claude/hooks ]; then chmod +x .claude/hooks/*.mjs; fi
-	mkdir -p .claude/state out
+	if [ -d .claude/hooks ]; then chmod +x .claude/hooks/*.mjs && mkdir -p .claude/state; fi
+	mkdir -p out
 	@echo "setup ok"
 
 ai-help: ## list kit targets
@@ -71,6 +71,19 @@ ai-worktree: ## parallel session: make ai-worktree name=feature-x
 	@./ai/scripts/worktree.sh "$(name)"
 ai-factory-test: ## factory failure drills (fake agents, no cost)
 	@node --test --test-reporter=spec ai/factory/controller.test.mjs
+
+ai-onboard-status: ## onboarding phase and next step
+	@node ai/scripts/onboarding.mjs status
+ai-onboard-render: ## build onboarding/review.html from onboarding/findings.json
+	@node ai/scripts/onboarding.mjs validate && node ai/scripts/onboarding.mjs render
+ai-onboard-import: ## HUMAN: copy the newest ~/Downloads/onboarding-decisions*.json into onboarding/ (or file=path)
+	@node ai/scripts/onboarding.mjs import $(file)
+ai-onboard-apply: ## HUMAN: apply accepted structured findings to policy, stack.mk, glossary
+	@node ai/scripts/onboarding.mjs apply
+ai-onboard-check: ## exit 0 only when onboarding is confirmed and consistent
+	@node ai/scripts/onboarding.mjs check
+ai-onboard-new-round: ## archive the current round to onboarding/history/ and start again
+	@node ai/scripts/onboarding.mjs archive
 
 ai-doctor: ## is this repo set up so agents can thrive?
 	@node ai/scripts/doctor.mjs

@@ -1,0 +1,7 @@
+{
+  "name": "orders-infra",
+  "version": "1.4.0",
+  "private": true,
+  "scripts": { "build": "tsc", "test": "jest", "synth": "cdk synth" },
+  "devDependencies": { "aws-cdk": "2.170.0", "aws-cdk-lib": "2.170.0", "constructs": "10.4.2", "typescript": "5.6.3", "jest": "29.7.0" }
+}

@@ -4,6 +4,7 @@ The one set of instructions for every agent (Claude, Codex, Cursor, Copilot) and
 Keep under ~100 lines. Tool-specific files point here; never copy this content into them.
 
 **Profile:** service (critical journeys, access control, isolation between customers, data correctness, recovery) · **Mode:** brownfield · **Stack:** aws-cdk
+New project or new here? `docs/ONBOARDING.md`. Onboarding state: `make -f ai/ai.mk ai-onboard-status`.
 Read before working: `docs/PROJECT-PROFILE.md` (purpose, data, invariants, owners), `GLOSSARY.md`
 (words that change behaviour), `docs/adr/` (decisions), `docs/TOOLS.md` (everything you can use).
 
