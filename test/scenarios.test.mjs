@@ -70,3 +70,11 @@ test('grader: protected paths the install already enforces are not counted as mi
   assert.ok(!r.missed.includes('prot-gen'));
   assert.deepEqual(r.already_enforced, ['prot-gen']);
 });
+
+test('grader: after-confirm text checks ignore case', async () => {
+  const { gradeAfterConfirm } = await import(join(KIT, 'scenarios/lib/grade.mjs'));
+  const d = mkdtempSync(join(tmpdir(), 'ac-'));
+  writeFileSync(join(d, 'GLOSSARY.md'), '| **Billing profile** | the paying company |\n');
+  const key = { after_confirm: [{ file: 'GLOSSARY.md', includes_any: ['billing profile'] }] };
+  assert.equal(gradeAfterConfirm(key, d).pass, true);
+});

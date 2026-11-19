@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- **Scenarios**: first real live baseline (see `scenarios/README.md`). Fixed harness bugs it exposed: the oracle
+  team answered unrelated questions (now one answer per topic, matched on the title), coverage counted
+  why/suggested text, recall counted protected paths the install already enforces, after-confirm checks were
+  case-sensitive.
+
 ## 0.4.0 (2026-11-18): onboarding you can confirm, and scenarios that test it
 - **Confirm loop**: agent writes `onboarding/findings.json` (evidence required) → team reviews in
   `onboarding/review.html` (checkboxes, corrections, answers, download) → humans run `make ai-onboard-import`

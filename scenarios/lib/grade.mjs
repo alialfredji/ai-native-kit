@@ -114,7 +114,7 @@ export function gradeAfterConfirm(key, root) {
   const misses = [];
   for (const c of key.after_confirm ?? []) {
     const text = existsSync(join(root, c.file)) ? readFileSync(join(root, c.file), 'utf8') : '';
-    if (!c.includes_any.some((s) => text.includes(s))) misses.push(`${c.file} lacks any of: ${c.includes_any.join(' | ')}`);
+    if (!c.includes_any.some((s) => lower(text).includes(lower(s)))) misses.push(`${c.file} lacks any of: ${c.includes_any.join(' | ')}`);
   }
   return { pass: !misses.length, misses };
 }
