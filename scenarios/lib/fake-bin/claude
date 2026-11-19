@@ -7,6 +7,8 @@ import { join } from 'node:path';
 const { oracleFindings, oracleConfirm } = await import(new URL('../oracle.mjs', import.meta.url));
 const args = process.argv.slice(2);
 if (args[0] === '--version') { console.log('fake-claude 0.0.0'); process.exit(0); }
+// Record how the harness called us (tests check the isolation flags).
+if (process.env.FAKE_CLAUDE_ARGS_LOG) appendFileSync(process.env.FAKE_CLAUDE_ARGS_LOG, JSON.stringify({ args: args.filter((a, i) => args[i - 1] !== '-p'), env_no_memory: process.env.CLAUDE_CODE_DISABLE_AUTO_MEMORY ?? null }) + '\n');
 const prompt = args[args.indexOf('-p') + 1] ?? '';
 const key = JSON.parse(readFileSync(process.env.FAKE_CLAUDE_KEY, 'utf8'));
 const out = (result) => { process.stdout.write(JSON.stringify({ result, total_cost_usd: 0 })); process.exit(0); };

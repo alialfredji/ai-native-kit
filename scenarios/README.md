@@ -35,6 +35,16 @@ Results: `out/scenarios/summary.md` and `live.jsonl` (one line per trial).
 | S7 | node-service | Codex only (deterministic) | no Claude files; AGENTS.md + git hooks + CI carry enforcement |
 | S8 | node-service | all four agents, no CI (deterministic) | adapters coexist |
 
+## Isolation
+Live runs give the agent only what a fresh install gives it: the project's own `.claude/settings.json`, hooks
+and `.mcp.json`. The runner's user settings, plugins, `~/.claude/CLAUDE.md`, MCP connectors (mail, chat, drives)
+and auto-memory are not loaded. Pass `--no-isolate` only to debug. The first baseline below ran **before**
+isolation, with the runner's full user config.
+
+Headless runs in an untrusted folder ignore the project's `permissions.allow` list (Claude Code prints
+"Ignoring N permissions.allow entries"); the harness passes `--allowedTools` instead. Deny rules and hooks
+still apply, so the guardrails are still tested.
+
 ## What is graded
 
 | Score | Meaning | Pass at |
@@ -77,7 +87,7 @@ What the first runs taught us (all were harness bugs, not agent bugs):
   That is the right behaviour; the harness now answers each topic once, on the best-matching title.
 - Protected paths already enforced by stack defaults (`**/generated/**`, `**/migrations/versions/**`,
   `cdk.out/**`) were scored as missed. The agent was right not to re-propose them: they are now `already_enforced`.
-- Open: the agent rarely asks about **purpose** (it reads it from the README instead). Coverage still passes.
+- The agent rarely asked about **purpose** (it read it from the README). Now required: see `/onboard`.
   S4 was not confirmed once out of two runs; run 3 trials to know if `/confirm` is flaky.
 
 ## Add a fixture

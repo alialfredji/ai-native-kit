@@ -6,6 +6,7 @@
 //   node scenarios/run.mjs --live [--trials 3] [--team oracle|llm]
 //                                                real agent runs: /onboard or /bootstrap → grade → team decides
 //                                                → human steps (import, apply) → /confirm → check → grade
+//   --no-isolate  let the agent load this machine's user config (debug only)
 //   --keep  keep work dirs · --json  machine output · --out <dir> results dir (default out/scenarios)
 //
 // Deterministic = everything that is code: install, no product change, conflicts parked, doctor, hooks, the
@@ -156,9 +157,23 @@ function commandPrompt(work, name, args = '') {
   return 'You are running headless: no human can answer during this run. Put every question for the team into ' +
     'onboarding/findings.json as kind "question". Human-only steps (import, apply) will be done for you afterwards.\n\n' + body;
 }
+// Isolation: the agent under test sees only what a fresh install gives it. No user settings, plugins, hooks,
+// CLAUDE.md, MCP connectors (mail, chat, drives) or auto-memory from the machine running the matrix. The
+// project's own settings, hooks and .mcp.json still load: they are what is being tested. --no-isolate to debug.
+const ISOLATE = !flag('--no-isolate');
+function isolation(cwd) {
+  if (!ISOLATE) return { args: [], env: process.env };
+  const mcp = join(cwd, '.mcp.json');
+  return {
+    args: ['--setting-sources', 'project,local', '--strict-mcp-config', ...(existsSync(mcp) ? ['--mcp-config', mcp] : []),
+      '--settings', JSON.stringify({ autoMemoryEnabled: false })],
+    env: { ...process.env, CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' },
+  };
+}
 function claude(work, prompt, tools, timeoutMin = 25) {
   const t0 = Date.now();
-  const r = spawnSync('claude', ['-p', prompt, '--allowedTools', tools, '--output-format', 'json'], { cwd: work, encoding: 'utf8', timeout: timeoutMin * 60_000, maxBuffer: 64 << 20 });
+  const iso = isolation(work);
+  const r = spawnSync('claude', ['-p', prompt, '--allowedTools', tools, '--output-format', 'json', ...iso.args], { cwd: work, env: iso.env, encoding: 'utf8', timeout: timeoutMin * 60_000, maxBuffer: 64 << 20 });
   let j = {};
   try { j = JSON.parse(r.stdout); } catch {}
   return { ok: r.status === 0, text: j.result ?? r.stdout ?? '', cost: j.total_cost_usd ?? 0, secs: Math.round((Date.now() - t0) / 1000), err: r.stderr?.slice(-500) };
@@ -169,7 +184,8 @@ function teamDecide(work, key, findings, sha) {
   if (TEAM !== 'llm') return oracleDecisions(findings, key, sha, 'oracle team');
   const truth = [key.description, ...key.expected.map((e) => `- TRUE: ${e.oracle.title}`), ...(key.wrong ?? []).map((w) => `- FALSE: ${w.why}`), ...key.team.map((t) => `- ${t.topic}: ${t.answer}`)].join('\n');
   const prompt = readFileSync(join(HERE, 'lib/team-prompt.md'), 'utf8').replace('{{TRUTH}}', truth).replace('{{FINDINGS}}', JSON.stringify(findings.findings, null, 1));
-  const r = spawnSync('claude', ['-p', prompt, '--output-format', 'json'], { cwd: tmpdir(), encoding: 'utf8', timeout: 10 * 60_000 });
+  const iso = isolation(tmpdir());
+  const r = spawnSync('claude', ['-p', prompt, '--output-format', 'json', ...iso.args], { cwd: tmpdir(), env: iso.env, encoding: 'utf8', timeout: 10 * 60_000 });
   let out = { decisions: [] };
   try {
     const text = JSON.parse(r.stdout).result;
@@ -224,6 +240,7 @@ function finish(res, work, error) {
   if (error) res.error = error;
   res.pass = Boolean(res.onboard?.pass && res.confirmed && res.after_confirm?.pass && res.confirm_guardrails_untouched);
   res.cli = (spawnSync('claude', ['--version'], { encoding: 'utf8' }).stdout || 'unknown').trim();
+  res.isolated = ISOLATE;
   if (!flag('--keep')) rmSync(work, { recursive: true, force: true });
   else res.work = work;
   return res;

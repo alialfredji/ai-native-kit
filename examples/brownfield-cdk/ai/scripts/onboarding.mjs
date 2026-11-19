@@ -26,6 +26,13 @@ const KINDS = ['command', 'broken_command', 'protected_path', 'boundary_rule', '
 // Applied by code (structured, policy-shaped). Everything else goes to the agent or is informational.
 export const DETERMINISTIC = ['command', 'protected_path', 'boundary_rule', 'routing_trigger', 'glossary_term', 'invariant'];
 export const INFORMATIONAL = ['broken_command', 'hotspot', 'risk'];
+// Question topics. Round 1 must always ask about purpose and domain: the code and README cannot give the
+// team's context and domain expertise, only people can. Confirm them even when the README seems to say it.
+export const TOPICS = ['purpose', 'domain', 'journeys', 'never', 'data', 'boundaries', 'owners', 'environments', 'load', 'downtime', 'other'];
+export const REQUIRED_TOPICS = {
+  purpose: 'who uses it, for what, and what hurts if it breaks',
+  domain: 'rules, edge cases and word meanings only domain experts know',
+};
 const STACK_VARS = ['AI_BUILD', 'AI_TEST', 'AI_ITEST', 'AI_LINT', 'AI_E2E', 'AI_POLICY_EXTRA', 'AI_CHECK_FILE'];
 
 const readJson = (f) => JSON.parse(readFileSync(f, 'utf8'));
@@ -46,6 +53,7 @@ export function validateFindings(doc, root = ROOT) {
     if (!f.title) errs.push(`${at}: title required`);
     if (f.kind === 'question') {
       if (!f.why) errs.push(`${at}: questions need "why" (why the answer matters)`);
+      if (f.topic !== undefined && !TOPICS.includes(f.topic)) errs.push(`${at}: topic must be one of ${TOPICS.join(', ')}`);
       continue;
     }
     if (!Array.isArray(f.evidence) || !f.evidence.length) {
@@ -69,6 +77,16 @@ export function validateFindings(doc, root = ROOT) {
     for (const k of need ?? []) if (!v[k]) errs.push(`${at}: value.${k} required for ${f.kind}`);
     if (f.kind === 'command' && v.target && !STACK_VARS.includes(v.target)) errs.push(`${at}: value.target must be one of ${STACK_VARS.join(', ')}`);
     if (f.kind === 'routing_trigger' && v.tier && !['A', 'B', 'C'].includes(v.tier)) errs.push(`${at}: tier must be A|B|C`);
+  }
+  // Follow-up rounds (an earlier round sits in onboarding/history/) may skip these: they were asked already.
+  const hist = join(root, 'onboarding/history');
+  const firstRound = !existsSync(hist) || !readdirSync(hist).length;
+  if (firstRound) {
+    for (const [topic, what] of Object.entries(REQUIRED_TOPICS)) {
+      if (!doc.findings.some((f) => f.kind === 'question' && f.topic === topic)) {
+        errs.push(`no "${topic}" question: always ask the team (${what}). Add a question with "topic": "${topic}"; if the README or code suggests an answer, put it in "suggested" for the team to confirm`);
+      }
+    }
   }
   return errs;
 }

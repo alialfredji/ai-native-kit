@@ -2,6 +2,7 @@
 // Used to (1) prove each answer key is consistent and satisfiable, (2) test the deterministic pipeline
 // without model calls, and (3) play "the team" in live runs when no LLM team is wanted.
 import { matches, asksAbout, topicScore } from './grade.mjs';
+import { TOPICS } from '../../kit/core/ai/scripts/onboarding.mjs';
 
 export function oracleFindings(key, project) {
   let f = 0;
@@ -14,7 +15,13 @@ export function oracleFindings(key, project) {
   // The interview: one question per team topic not already asked.
   for (const t of key.team ?? []) {
     const asked = findings.some((x) => x.kind === 'question' && asksAbout(x, t));
-    if (!asked) findings.push({ id: `Q${String(++q).padStart(3, '0')}`, kind: 'question', title: t.question, why: `needed for the project profile (${t.topic})`, suggested: 'unknown', owner: 'team' });
+    const topic = TOPICS.includes(t.topic) ? t.topic : t.glossary ? 'domain' : 'other';
+    if (!asked) findings.push({ id: `Q${String(++q).padStart(3, '0')}`, kind: 'question', topic, title: t.question, why: `needed for the project profile (${t.topic})`, suggested: 'unknown', owner: 'team' });
+  }
+  // A perfect agent always asks about purpose and domain (validation requires both in round 1).
+  const generic = { purpose: 'Who uses this, for what, and what hurts most if it breaks?', domain: 'Which business rules or edge cases here would only a domain expert know?' };
+  for (const topic of Object.keys(generic)) {
+    if (!findings.some((x) => x.kind === 'question' && x.topic === topic)) findings.push({ id: `Q${String(++q).padStart(3, '0')}`, kind: 'question', topic, title: generic[topic], why: 'only the team can say', suggested: 'unknown', owner: 'team' });
   }
   return { version: 1, project, commit: 'oracle', generated_by: 'oracle', findings };
 }

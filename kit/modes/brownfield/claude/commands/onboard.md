@@ -17,7 +17,9 @@ Use the `project-onboarding` skill. Focus: $ARGUMENTS (default: whole repo). **C
    Rules the code enforces that look like invariants → `invariant`.
 7. **Old instructions** (CLAUDE.md, .cursorrules, AGENTS.md, files in `.ai-native/incoming/`) → `instruction_merge`
    listing what to keep and drop, with the conflicts you saw.
-8. **Questions** for what only people know (skill section "Questions").
+8. **Questions** for what only people know (skill section "Questions"). Always include at least one
+   `"topic": "purpose"` and one `"topic": "domain"` question, even if the README seems to answer them: put the
+   README's version in `suggested` for the team to confirm. Render fails without them.
 9. Write `onboarding/findings.json`, run `make ai-onboard-render` (fix any validation error it reports), and tell the
    human: open `onboarding/review.html`, decide every card, download, run `make ai-onboard-import && make ai-onboard-apply`,
    then `/confirm`. Report counts per kind and anything you could not determine.

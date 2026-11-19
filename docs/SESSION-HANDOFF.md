@@ -268,7 +268,7 @@ make ai-new name=x tier=A  make ai-handoff id=0002  make ai-mutate file=src/x  m
 ## 10. Where we left off: next steps (in order)
 
 1. ~~Review and merge PR #1.~~ Done 2026-11-19 (plus a fail-closed fix: scripts silently did nothing on symlinked or spaced paths).
-2. **Get real numbers.** First baseline done (1 trial, oracle team; harness bugs fixed). Still to do: trials=3, team=llm. Add the `ANTHROPIC_API_KEY` secret, then Actions → `scenarios-live` (trials 3, team oracle), then again with team llm. Or run `make scenarios-live trials=3` locally. Read `out/scenarios/summary.md` and tune the `/onboard` prompt, the skill and the thresholds based on misses.
+2. **Get real numbers.** First baseline done (1 trial, oracle team, before isolation; harness bugs fixed). Since then: purpose + domain questions are required, and live runs are isolated from the runner's config. Ali will try `/onboard` by hand next; trials=3 / team=llm and the CI `ANTHROPIC_API_KEY` secret are skipped for now. Add the `ANTHROPIC_API_KEY` secret, then Actions → `scenarios-live` (trials 3, team oracle), then again with team llm. Or run `make scenarios-live trials=3` locally. Read `out/scenarios/summary.md` and tune the `/onboard` prompt, the skill and the thresholds based on misses.
 3. **Pilot on a real repo,** ideally one of Ali's CDK repos (brownfield, aws-cdk stack). Measure accepted vs corrected findings and team minutes. Turn every mistake into a new fixture.
 4. **Turn on enforcement in GitHub** for real projects: branch protection, required checks, real CODEOWNERS teams, `production` environment reviewers.
 5. **Package as a Claude Code plugin** (roadmap step 4): generic skills, commands, agents and hooks as a plugin, so repos keep only project knowledge.

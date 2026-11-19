@@ -35,13 +35,22 @@ you apply corrections, answers and prose with `/confirm`. Status: `make -f ai/ai
 | architecture | `summary` (≤5 lines) | you → AGENTS.md Architecture |
 | instruction_merge | `source`, `keep[]`, `drop[]` (old CLAUDE.md, .cursorrules...) | you → AGENTS.md |
 | hotspot / risk | `file`/`area`, `why` | informational |
-| question | (no value) `why`, `suggested`, `owner` | team answers → you apply |
+| question | (no value) `topic`, `why`, `suggested`, `owner` | team answers → you apply |
 
 ## Questions (the interview, done asynchronously in the review page)
-- Ask what **only people know**: purpose, critical journeys, what must never happen, word meanings that
-  diverge, owners, environments and approvals, data sensitivity, acceptable downtime.
+Code shows what the system does. Only people know why, for whom, and what the domain really means.
+- **Always ask, every first round** (validation fails without them):
+  - `"topic": "purpose"`: who uses it, for what, what hurts most if it breaks.
+  - `"topic": "domain"`: the rules, edge cases and word meanings only domain experts know (e.g. "When is an
+    order final? Can it be partly refunded?"). One or two good ones beat five vague ones.
+  Ask them even when the README seems to answer: put what the README or code says in `suggested` and cite
+  it in `why`, so the team confirms or corrects it. Docs go stale; people know.
+- Then what else only people know: critical journeys, what must never happen, owners, environments and
+  approvals, data sensitivity, acceptable downtime. Set `topic` on each (`journeys`, `never`, `owners`,
+  `environments`, `data`, `boundaries`, `load`, `downtime`, `other`).
 - Each: `why` it matters (what you'd build differently) + a `suggested` answer they can accept in one click.
-- Riskiest first. 5-12 questions. Never ask what the code already answers.
+- Riskiest first. 5-12 questions. Never ask a technical fact the code already answers (ask people for meaning
+  and intent, not for what a grep can tell you).
 
 ## Done means
 `make -f ai/ai.mk ai-onboard-check` passes: every finding decided, every applied item still in place, every agent item

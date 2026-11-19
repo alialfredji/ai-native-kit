@@ -24,6 +24,7 @@
           "observed": { "type": "boolean", "description": "true = seen directly; false = inferred" },
           "why": { "type": "string", "description": "questions: why the answer matters" },
           "suggested": { "type": "string", "description": "questions: a reasonable default answer" },
+          "topic": { "enum": ["purpose", "domain", "journeys", "never", "data", "boundaries", "owners", "environments", "load", "downtime", "other"], "description": "questions: what it is about. Round 1 needs at least one purpose and one domain question." },
           "owner": { "type": "string", "description": "who should answer or decide" }
         }
       }

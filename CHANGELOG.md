@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **Always ask purpose and domain**: round 1 of `/onboard` and `/bootstrap` must include at least one
+  `"topic": "purpose"` and one `"topic": "domain"` question, even when the README seems to answer them (its
+  version goes in `suggested`). `make ai-onboard-render` refuses findings without them, for every agent.
+  Questions get a `topic` field (schema + validation). Follow-up rounds may skip them.
+- **Isolated live runs**: the agent under test loads only the project's settings, hooks and `.mcp.json`. It no
+  longer sees the runner's user config, plugins, CLAUDE.md, MCP connectors (mail, chat, drives) or auto-memory
+  (`--setting-sources project,local --strict-mcp-config`, auto-memory off). `--no-isolate` to debug.
 - **Scenarios**: first real live baseline (see `scenarios/README.md`). Fixed harness bugs it exposed: the oracle
   team answered unrelated questions (now one answer per topic, matched on the title), coverage counted
   why/suggested text, recall counted protected paths the install already enforces, after-confirm checks were
