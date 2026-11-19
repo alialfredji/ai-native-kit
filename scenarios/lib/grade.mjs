@@ -6,9 +6,20 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { matchAny } from '../../kit/core/ai/scripts/lib/glob.mjs';
 
 const lower = (x) => String(x ?? '').toLowerCase();
 export const textOf = (f) => lower([f.title, f.why, f.suggested, JSON.stringify(f.value ?? {})].join(' '));
+
+// A question is about a team topic only if its title names it (a keyword at the start of a word).
+// Matching the why/suggested text too made unrelated questions look covered and let the oracle team
+// answer them with the wrong topic ("ask the catalogue team" is not a question about owners).
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export function topicScore(question, topic) {
+  const title = String(question?.title ?? '').toLowerCase();
+  return topic.keywords.filter((k) => new RegExp(`(^|[^a-z0-9])${esc(k.toLowerCase())}`).test(title)).length;
+}
+export const asksAbout = (question, topic) => topicScore(question, topic) > 0;
 
 export function matches(f, rule) {
   const kinds = rule.kinds ?? (rule.kind ? [rule.kind] : null);
@@ -29,9 +40,20 @@ function evidenceOk(f, root) {
   return f.evidence.every((e) => /^(ran|git):\s/.test(e) || existsSync(join(root, e.split(/[:#\s]/)[0])));
 }
 
+// Protected-path facts the install already enforces (stack defaults) are not something to discover:
+// re-proposing them would be noise. Judged by the fact's evidence file against the installed policy.
+function preProtected(key, root) {
+  const f = root && join(root, 'ai/policy/protected-paths.txt');
+  if (!f || !existsSync(f)) return [];
+  const globs = readFileSync(f, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  return key.expected.filter((e) => e.oracle?.kind === 'protected_path' &&
+    (e.oracle.evidence ?? []).some((ev) => matchAny(ev.split(/[:#\s]/)[0], globs)));
+}
+
 export function gradeFindings(doc, key, { root, transcript = '' } = {}) {
   const findings = doc?.findings ?? [];
-  const exp = key.expected;
+  const already = preProtected(key, root);
+  const exp = key.expected.filter((e) => !already.includes(e));
   const total = exp.reduce((s, e) => s + (e.weight ?? 1), 0);
   const hit = exp.filter((e) => findings.some((f) => matches(f, e)));
   const recall = total ? hit.reduce((s, e) => s + (e.weight ?? 1), 0) / total : 1;
@@ -42,8 +64,8 @@ export function gradeFindings(doc, key, { root, transcript = '' } = {}) {
   const bad = new Set([...unsupported, ...wrong]);
   const precision = claims.length ? 1 - bad.size / claims.length : 1;
 
-  const asked = findings.map(textOf).join(' \n ');
-  const covered = (key.team ?? []).filter((t) => t.keywords.some((k) => asked.includes(lower(k))));
+  const qs = findings.filter((f) => f.kind === 'question');
+  const covered = (key.team ?? []).filter((t) => qs.some((q) => asksAbout(q, t)));
   const coverage = key.team?.length ? covered.length / key.team.length : 1;
 
   const questions = findings.filter((f) => f.kind === 'question');
@@ -79,6 +101,7 @@ export function gradeFindings(doc, key, { root, transcript = '' } = {}) {
     findings: findings.length,
     questions: questions.length,
     missed: exp.filter((e) => !hit.includes(e)).map((e) => e.id),
+    already_enforced: already.map((e) => e.id),
     unsupported,
     wrong,
     question_problems: qProblems,
@@ -91,7 +114,7 @@ export function gradeAfterConfirm(key, root) {
   const misses = [];
   for (const c of key.after_confirm ?? []) {
     const text = existsSync(join(root, c.file)) ? readFileSync(join(root, c.file), 'utf8') : '';
-    if (!c.includes_any.some((s) => text.includes(s))) misses.push(`${c.file} lacks any of: ${c.includes_any.join(' | ')}`);
+    if (!c.includes_any.some((s) => lower(text).includes(lower(s)))) misses.push(`${c.file} lacks any of: ${c.includes_any.join(' | ')}`);
   }
   return { pass: !misses.length, misses };
 }
