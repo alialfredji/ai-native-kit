@@ -30,7 +30,7 @@
         },
         "evidence": [
           "Makefile:2",
-          "ran: make test \u2192 Ran 2 tests OK"
+          "ran: make test → Ran 2 tests OK"
         ],
         "confidence": "high",
         "observed": true
@@ -237,11 +237,12 @@
     {
       "topic": "data",
       "keywords": [
-        "data",
         "personal",
         "email",
         "gdpr",
-        "retention"
+        "retention",
+        "keep data",
+        "store data"
       ],
       "question": "What personal data, kept how long?",
       "answer": "Contact emails; keep 24 months, then delete."

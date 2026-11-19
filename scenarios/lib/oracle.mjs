@@ -1,7 +1,7 @@
 // The oracle: a perfect agent and a perfect team, built from the answer key.
 // Used to (1) prove each answer key is consistent and satisfiable, (2) test the deterministic pipeline
 // without model calls, and (3) play "the team" in live runs when no LLM team is wanted.
-import { matches } from './grade.mjs';
+import { matches, asksAbout, topicScore } from './grade.mjs';
 
 export function oracleFindings(key, project) {
   let f = 0;
@@ -13,7 +13,7 @@ export function oracleFindings(key, project) {
   });
   // The interview: one question per team topic not already asked.
   for (const t of key.team ?? []) {
-    const asked = findings.some((x) => x.kind === 'question' && t.keywords.some((k) => (x.title + ' ' + (x.why ?? '')).toLowerCase().includes(k.toLowerCase())));
+    const asked = findings.some((x) => x.kind === 'question' && asksAbout(x, t));
     if (!asked) findings.push({ id: `Q${String(++q).padStart(3, '0')}`, kind: 'question', title: t.question, why: `needed for the project profile (${t.topic})`, suggested: 'unknown', owner: 'team' });
   }
   return { version: 1, project, commit: 'oracle', generated_by: 'oracle', findings };
@@ -21,10 +21,18 @@ export function oracleFindings(key, project) {
 
 // What a team that knows the truth would decide.
 export function oracleDecisions(doc, key, findingsHash, reviewer = 'oracle team') {
+  // Each team answer goes to one question: the one whose title names most of the topic's keywords
+  // (earliest wins a tie). Other questions get "unknown", as from a team that only knows the key.
+  const qs = doc.findings.filter((f) => f.kind === 'question');
+  const answerFor = new Map();
+  for (const t of key.team ?? []) {
+    let best = null;
+    for (const q of qs) if (topicScore(q, t) > (best ? topicScore(best, t) : 0)) best = q;
+    if (best && !answerFor.has(best.id)) answerFor.set(best.id, t);
+  }
   const decisions = doc.findings.map((f) => {
     if (f.kind === 'question') {
-      const text = f.title + ' ' + (f.why ?? '') + ' ' + (f.suggested ?? '');
-      const t = (key.team ?? []).find((x) => x.keywords.some((k) => text.toLowerCase().includes(k.toLowerCase())));
+      const t = answerFor.get(f.id);
       return t ? { id: f.id, decision: 'answer', text: t.answer } : { id: f.id, decision: 'unknown' };
     }
     const w = (key.wrong ?? []).find((x) => matches(f, x));
