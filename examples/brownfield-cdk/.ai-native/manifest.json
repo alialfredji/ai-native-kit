@@ -93,7 +93,7 @@
     },
     "ai/schemas/findings.schema.json": {
       "owner": "kit",
-      "sha": "07a7ec6020e3b191"
+      "sha": "833993601d7bf12a"
     },
     "ai/schemas/review-report.schema.json": {
       "owner": "kit",
@@ -153,7 +153,7 @@
     },
     "ai/scripts/onboarding.mjs": {
       "owner": "kit",
-      "sha": "dc74ee58d47f7218"
+      "sha": "3af5fd7564cd30db"
     },
     "ai/scripts/plan-drift.mjs": {
       "owner": "kit",
@@ -293,7 +293,7 @@
     },
     "docs/ONBOARDING.md": {
       "owner": "project",
-      "sha": "0ed75691fcd8ec16"
+      "sha": "843dea2d310f3f1f"
     },
     "docs/PLAYBOOK.md": {
       "owner": "project",
@@ -505,7 +505,7 @@
     },
     ".claude/skills/project-onboarding/SKILL.md": {
       "owner": "kit",
-      "sha": "616691fccf87cde3"
+      "sha": "2aff4122cbcb044f"
     },
     ".claude/skills/retro/SKILL.md": {
       "owner": "kit",
@@ -537,7 +537,7 @@
     },
     ".claude/commands/onboard.md": {
       "owner": "kit",
-      "sha": "5fdf203bd9e106bc"
+      "sha": "d04600b7f60d5a1d"
     },
     "docs/agents/codex.md": {
       "owner": "project",

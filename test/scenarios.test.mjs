@@ -21,9 +21,18 @@ test('deterministic: every scenario passes', () => {
 
 test('live harness with a perfect stand-in agent passes every live scenario', () => {
   const out = mkdtempSync(join(tmpdir(), 'scn-out-'));
-  const r = run(['--live', '--fake-agent', '--out', out]);
+  const argsLog = join(out, 'claude-args.jsonl');
+  const r = run(['--live', '--fake-agent', '--out', out], { FAKE_CLAUDE_ARGS_LOG: argsLog });
   assert.equal(r.status, 0, r.stdout.slice(-1500));
   assert.match(readFileSync(join(out, 'summary.md'), 'utf8'), /Pass rate: 6\/6/);
+  // Isolation: every agent call ignores this machine's user config, MCP connectors and auto-memory.
+  const calls = readFileSync(argsLog, 'utf8').trim().split('\n').map(JSON.parse).filter((c) => c.args.length > 1);
+  assert.ok(calls.length >= 12, `expected onboard + confirm calls, got ${calls.length}`);
+  for (const c of calls) {
+    assert.equal(c.args[c.args.indexOf('--setting-sources') + 1], 'project,local');
+    assert.ok(c.args.includes('--strict-mcp-config'));
+    assert.equal(c.env_no_memory, '1');
+  }
 });
 
 test('live harness catches a sloppy agent (missed findings, invented claims, product edits, leaked secret)', () => {

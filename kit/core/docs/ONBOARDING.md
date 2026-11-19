@@ -28,6 +28,11 @@ tech lead: commands, boundaries, protected code). "High confidence" items can be
 after a skim. When unsure, choose **Needs fix** and write what you know. "Don't know" is fine:
 the item stays visible as `UNKNOWN(owner: ...)`.
 
+The agent always asks at least one **purpose** question (who uses this, for what, what hurts if it breaks)
+and one **domain** question (rules, edge cases and words only experts know), even when the README seems to
+answer them. Get those from the people who know the domain, not from whoever has time: they shape
+everything the agents build afterwards.
+
 ## Path B: a new project (about 30 minutes of team time, then the skeleton)
 
 | # | Who | Do |
