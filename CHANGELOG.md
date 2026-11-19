@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.0 (2026-11-18): onboarding you can confirm, and scenarios that test it
+- **Confirm loop**: agent writes `onboarding/findings.json` (evidence required) → team reviews in
+  `onboarding/review.html` (checkboxes, corrections, answers, download) → humans run `make ai-onboard-import`
+  and `make ai-onboard-apply` (agents are blocked from both) → `/confirm` → `make ai-onboard-check`.
+  `ai/scripts/onboarding.mjs`: validate, render, import (refuses stale decisions), apply (idempotent,
+  structured kinds only), check (blocks on undecided items, unticked agent items, bare TODO(profile), tampering), archive.
+- `/onboard` and `/bootstrap` rewritten around findings + questions; new `/confirm`; new skill `project-onboarding`.
+- Doctor reports the onboarding phase; decisions and applied records are guardrails.
+- `docs/ONBOARDING.md`: existing project, new project, joining a team (per role), who does what.
+- **Fix (fail closed)**: scripts no longer exit 0 doing nothing when the project path has a symlink
+  (macOS `/var`, `/tmp`) or a space. Main-module checks compare real paths (`ai/scripts/lib/main.mjs`);
+  `.pathname` replaced by `fileURLToPath`. Regression test installs into `My Projects/` through a symlink.
+- **Scenarios**: 6 fixture repos with answer keys, grader (recall, precision, question coverage, violations),
+  oracle team and LLM team, runner with a deterministic matrix (8 scenarios, CI) and live mode (`--live`,
+  `--trials`, `--team`), stand-in agent to test the harness, `scenarios-live` workflow.
+- Fixes: greenfield allowed in a folder with only README/LICENSE; `ai-setup` creates `.claude/state` only for
+  Claude installs; fixtures use explicit test globs (Node 22 `--test dir` does not run a directory).
+
 ## 0.3.0 (2026-11-18): ai-native-kit
 Forked from ai-native-sdlc v0.2 (shared history) and turned into an installer.
 - `bin/ai-native.mjs`: `init` (greenfield/brownfield, profiles, stacks, agents, CI, factory), `list`, `doctor`;

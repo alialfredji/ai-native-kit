@@ -6,8 +6,9 @@ import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync, readdirSyn
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const HERE = new URL('.', import.meta.url).pathname;
+const HERE = fileURLToPath(new URL('.', import.meta.url));
 const repo = mkdtempSync(join(tmpdir(), 'factory-repo-'));
 const git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8' });
 mkdirSync(join(repo, 'ai/factory'), { recursive: true });

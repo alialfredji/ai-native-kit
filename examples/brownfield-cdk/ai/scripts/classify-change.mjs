@@ -10,6 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { matchAny } from './lib/glob.mjs';
 import { ROOT, findWork, frontmatter } from './lib/artifacts.mjs';
+import { isMain } from './lib/main.mjs';
 
 const ORDER = { A: 1, B: 2, C: 3 };
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 }).trim();
@@ -90,4 +91,4 @@ function main() {
   if (process.argv.includes('--enforce') && problems.length) process.exit(1);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (isMain(import.meta.url)) main();

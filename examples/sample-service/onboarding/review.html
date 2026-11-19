@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review onboarding: sample-service</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1a1a1a; --muted:#5f5f5f; --line:#e2e2df; --ok:#0a7d32; --no:#b42318; --fix:#8a5a00; --accent:#1f5fbf; --chip:#efefec; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151515; --card:#1e1e1e; --ink:#ececec; --muted:#a3a3a3; --line:#333; --ok:#4cc27a; --no:#ff7b6e; --fix:#e0b04a; --accent:#7fb0ff; --chip:#2a2a2a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--line); padding:14px 20px; }
+  .wrap { max-width:880px; margin:0 auto; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:14px; }
+  .bar { height:8px; background:var(--line); border-radius:4px; margin:10px 0 8px; overflow:hidden; }
+  .bar > i { display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  input[type=text], textarea { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:8px 10px; width:100%; }
+  textarea { min-height:64px; resize:vertical; }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; padding:7px 12px; cursor:pointer; min-height:36px; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, label.opt:focus-within { outline:3px solid var(--accent); outline-offset:2px; }
+  main { padding:16px 20px 80px; }
+  .intro { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:18px; }
+  .intro ol { margin:6px 0 0 18px; padding:0; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:26px 0 10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-left:5px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+  .card.accept, .card.answer { border-left-color:var(--ok); }
+  .card.reject { border-left-color:var(--no); }
+  .card.correct, .card.unknown { border-left-color:var(--fix); }
+  .title { font-weight:600; margin:2px 0 6px; }
+  .chips span { display:inline-block; font-size:12px; background:var(--chip); border-radius:999px; padding:2px 9px; margin:0 6px 6px 0; color:var(--muted); }
+  .chips .low { color:var(--fix); } .chips .inferred { color:var(--fix); }
+  details { margin:4px 0 8px; } summary { cursor:pointer; color:var(--muted); font-size:14px; }
+  pre, code { font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  pre { background:var(--chip); border-radius:6px; padding:8px 10px; overflow:auto; margin:6px 0; white-space:pre-wrap; }
+  .why { color:var(--muted); font-size:14px; margin:0 0 8px; }
+  .opts { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 6px; }
+  label.opt { display:flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:6px 12px; cursor:pointer; user-select:none; }
+  label.opt input { margin:0; width:18px; height:18px; }
+  .hidden { display:none; }
+  footer { position:fixed; bottom:0; left:0; right:0; background:var(--bg); border-top:1px solid var(--line); padding:10px 20px; }
+  .toast { color:var(--ok); font-size:14px; }
+  .warn { color:var(--fix); font-size:14px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Review what the agent learned about <span id="proj"></span></h1>
+  <div class="sub" id="meta"></div>
+  <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+  <div class="row">
+    <span id="count" class="sub" aria-live="polite"></span>
+    <label class="sub"><input type="checkbox" id="onlyOpen"> show only undecided</label>
+    <button type="button" id="bulk">Mark all high-confidence as correct</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="intro">
+    <strong>Five minutes per section is plenty.</strong> For each card:
+    <ol>
+      <li><b>Correct</b> if it is right for this project. <b>Wrong</b> if it isn't. <b>Needs fix</b> and type what is true.</li>
+      <li>Questions: type an answer (or press <i>Use suggestion</i>), or tick <i>Don't know</i> and it goes to the named owner.</li>
+      <li>When done: put your name below, press <b>Download decisions</b>, then run <code>make ai-onboard-import</code> and <code>make ai-onboard-apply</code>.</li>
+    </ol>
+    <p class="sub">Your choices are kept in this browser until you download them. Nothing is sent anywhere.</p>
+  </section>
+  <div id="list"></div>
+</main>
+
+<footer><div class="wrap row">
+  <div style="flex:1;min-width:200px"><label for="reviewer" class="sub">Your name</label><input type="text" id="reviewer" placeholder="e.g. Ali (tech lead)" autocomplete="name"></div>
+  <button type="button" class="primary" id="download">Download decisions</button>
+  <button type="button" id="copy">Copy decisions</button>
+  <button type="button" id="copyMsg">Copy message for the agent</button>
+  <span id="toast" class="toast" role="status"></span>
+</div></footer>
+
+<script id="data" type="application/json">{"version":1,"project":"sample-service","commit":"example","generated_by":"example round (hand-written to demo the review page)","findings":[{"id":"F001","kind":"command","title":"Unit tests run with `npm test` (node:test, 10 tests, under 1s)","value":{"target":"AI_TEST","command":"npm test --silent"},"evidence":["package.json:10","ran: npm test --silent → pass 10, fail 0"],"confidence":"high","observed":true,"owner":"tech lead"},{"id":"F002","kind":"command","title":"Integration tests boot the real server on a random port","value":{"target":"AI_ITEST","command":"npm run -s test:integration"},"evidence":["package.json:11","test/integration/api.test.mjs:15"],"confidence":"high","observed":true},{"id":"F003","kind":"protected_path","title":"src/legacy/v1 is frozen: old clients depend on it","value":{"pattern":"src/legacy/v1/**","reason":"frozen"},"evidence":["src/legacy/v1/README.md:1"],"confidence":"high","observed":true},{"id":"F004","kind":"boundary_rule","title":"Shared helpers in src/lib never import the route handlers (true today)","value":{"from":"src/lib/**","to":"src/routes.mjs","why":"lib is infrastructure; it must not depend on handlers"},"evidence":["src/lib/log.mjs:1","src/lib/audit.mjs:2"],"confidence":"high","observed":true},{"id":"F005","kind":"invariant","title":"Every state change has an authenticated actor and one audit event","value":{"rule":"Every state change has an authenticated actor and emits one audit event on success","test_hint":"test/integration/api.test.mjs 'creates an order and emits an audit event'"},"evidence":["src/routes.mjs:29","test/integration/api.test.mjs:41"],"confidence":"high","observed":true},{"id":"F006","kind":"glossary_term","title":"'Actor' is the opaque user id from the gateway, never an email","value":{"term":"Actor","definition":"authenticated subject from x-gateway-user","example":"u1","counterexample":"an email address","owner":"security lead"},"evidence":["src/app.mjs:30","src/lib/audit.mjs:4"],"confidence":"medium","observed":true},{"id":"F007","kind":"architecture","title":"server → app (routing, auth check, validation) → routes (handlers)","value":{"summary":"src/server.mjs (http) → src/app.mjs (routing, auth, validation, errors) → src/routes.mjs. Shared: src/lib."},"evidence":["src/server.mjs:1","src/app.mjs:1","src/routes.mjs:1"],"confidence":"high","observed":true},{"id":"F008","kind":"hotspot","title":"src/routes.mjs changes in most commits and holds all handlers","value":{"file":"src/routes.mjs","why":"biggest blast radius; candidate for characterisation tests"},"evidence":["git: 3 of 3 commits touch it"],"confidence":"medium","observed":true},{"id":"Q001","kind":"question","title":"Can an order be cancelled after it is picked in the warehouse?","why":"Decides whether cancel needs a warehouse check (intent 0002) and which state names we use","suggested":"No. Once picked, it can only be returned.","owner":"product owner"},{"id":"Q002","kind":"question","title":"Does 'cancelled' include the refund, or is the refund a separate step?","why":"Changes what 'done' means and which service we call","suggested":"Separate: payments refunds within 24h after a cancel event","owner":"product owner"},{"id":"Q003","kind":"question","title":"Who approves production releases?","why":"Sets the release gate the agents stop at","suggested":"The release manager","owner":"tech lead"}],"findings_hash":"380cf40f6228012ce495c31cd590e84757ca53b7f6a95ef7953261b28be0ec7a"}</script>
+<script>
+(function () {
+  var DATA = JSON.parse(document.getElementById('data').textContent || 'null');
+  if (!DATA) { document.getElementById('list').textContent = 'No findings embedded. Run: make ai-onboard-render'; return; }
+  var KEY = 'ai-onboard:' + DATA.project + ':' + DATA.findings_hash;
+  var LABEL = { command:'Commands', broken_command:'Commands', protected_path:'Protected code', boundary_rule:'Module boundaries', routing_trigger:'Risk routing', glossary_term:'Domain words', invariant:'Rules that must hold', profile_fact:'Project facts', architecture:'Architecture', hotspot:'Hotspots', risk:'Risks', instruction_merge:'Old instructions', question:'Questions for the team' };
+  var ORDER = ['question','profile_fact','glossary_term','invariant','command','broken_command','protected_path','boundary_rule','routing_trigger','architecture','risk','hotspot','instruction_merge'];
+  var state = { reviewer:'', d:{} };
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) state = saved; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  function el(tag, attrs, text) { var n = document.createElement(tag); for (var k in (attrs || {})) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; }
+  document.getElementById('proj').textContent = DATA.project;
+  document.getElementById('meta').textContent = (DATA.generated_by || 'agent') + (DATA.commit ? ' · commit ' + String(DATA.commit).slice(0, 8) : '') + ' · ' + DATA.findings.length + ' items';
+  var rev = document.getElementById('reviewer'); rev.value = state.reviewer || '';
+  rev.addEventListener('input', function () { state.reviewer = rev.value; save(); });
+
+  var list = document.getElementById('list');
+  var groups = {};
+  DATA.findings.forEach(function (f) { var g = LABEL[f.kind] || f.kind; (groups[g] = groups[g] || []).push(f); });
+  var seen = {};
+  ORDER.map(function (k) { return LABEL[k]; }).concat(Object.keys(groups)).forEach(function (g) {
+    if (seen[g] || !groups[g]) return; seen[g] = 1;
+    list.appendChild(el('h2', {}, g + ' (' + groups[g].length + ')'));
+    groups[g].forEach(function (f) { list.appendChild(card(f)); });
+  });
+
+  function card(f) {
+    var c = el('article', { class:'card', id:'card-' + f.id, 'aria-labelledby':'t-' + f.id });
+    var chips = el('div', { class:'chips' });
+    chips.appendChild(el('span', {}, f.id));
+    if (f.confidence) chips.appendChild(el('span', { class:f.confidence }, f.confidence + ' confidence'));
+    if (f.observed === false) chips.appendChild(el('span', { class:'inferred' }, 'inferred, not seen'));
+    if (f.owner) chips.appendChild(el('span', {}, 'owner: ' + f.owner));
+    c.appendChild(chips);
+    c.appendChild(el('div', { class:'title', id:'t-' + f.id }, f.title));
+    if (f.why) c.appendChild(el('p', { class:'why' }, 'Why it matters: ' + f.why));
+    if ((f.evidence && f.evidence.length) || f.value) {
+      var det = el('details'); det.appendChild(el('summary', {}, 'Evidence and details'));
+      if (f.evidence && f.evidence.length) det.appendChild(el('pre', {}, f.evidence.join('\n')));
+      if (f.value) det.appendChild(el('pre', {}, JSON.stringify(f.value, null, 2)));
+      c.appendChild(det);
+    }
+    var cur = state.d[f.id] || {};
+    var opts = el('div', { class:'opts', role:'radiogroup', 'aria-label':'Decision for ' + f.id });
+    var choices = f.kind === 'question' ? [['answer','Answer'],['unknown',"Don't know"]] : [['accept','✓ Correct'],['reject','✗ Wrong'],['correct','✎ Needs fix']];
+    var text = el('textarea', { 'aria-label':(f.kind === 'question' ? 'Answer for ' : 'Correction for ') + f.id, placeholder:f.kind === 'question' ? 'Your answer…' : 'What is actually true?' });
+    text.value = cur.text || '';
+    choices.forEach(function (ch) {
+      var lab = el('label', { class:'opt' }); var r = el('input', { type:'radio', name:'d-' + f.id, value:ch[0] });
+      if (cur.decision === ch[0]) r.checked = true;
+      r.addEventListener('change', function () { set(f, ch[0], text.value); sync(); });
+      lab.appendChild(r); lab.appendChild(document.createTextNode(ch[1])); opts.appendChild(lab);
+    });
+    c.appendChild(opts);
+    var tWrap = el('div'); tWrap.appendChild(text);
+    if (f.kind === 'question' && f.suggested) {
+      var sug = el('button', { type:'button' }, 'Use suggestion: ' + (f.suggested.length > 70 ? f.suggested.slice(0, 70) + '…' : f.suggested));
+      sug.addEventListener('click', function () { text.value = f.suggested; set(f, 'answer', text.value); var r = c.querySelector('input[value=answer]'); if (r) r.checked = true; sync(); });
+      tWrap.appendChild(sug);
+    }
+    c.appendChild(tWrap);
+    text.addEventListener('input', function () {
+      var d = (state.d[f.id] || {}).decision || (f.kind === 'question' ? 'answer' : 'correct');
+      set(f, text.value.trim() ? d : (state.d[f.id] || {}).decision, text.value);
+      var r = c.querySelector('input[value="' + d + '"]'); if (r && text.value.trim()) r.checked = true;
+      sync();
+    });
+    function sync() {
+      var d = (state.d[f.id] || {}).decision;
+      c.className = 'card ' + (d || '');
+      tWrap.className = (f.kind === 'question' ? d !== 'unknown' : d === 'correct') ? '' : 'hidden';
+    }
+    sync();
+    return c;
+  }
+  function set(f, decision, text) {
+    if (!decision) { delete state.d[f.id]; } else { state.d[f.id] = { decision:decision, text:text || '' }; }
+    save(); refresh();
+  }
+  function refresh() {
+    var done = DATA.findings.filter(function (f) { return state.d[f.id] && state.d[f.id].decision; }).length;
+    document.getElementById('progress').style.width = (100 * done / DATA.findings.length) + '%';
+    document.getElementById('count').textContent = done + ' of ' + DATA.findings.length + ' decided';
+    var only = document.getElementById('onlyOpen').checked;
+    DATA.findings.forEach(function (f) { document.getElementById('card-' + f.id).style.display = only && state.d[f.id] ? 'none' : ''; });
+  }
+  document.getElementById('onlyOpen').addEventListener('change', refresh);
+  document.getElementById('bulk').addEventListener('click', function () {
+    DATA.findings.forEach(function (f) {
+      if (f.kind !== 'question' && f.confidence === 'high' && !state.d[f.id]) {
+        state.d[f.id] = { decision:'accept', text:'' };
+        var r = document.querySelector('#card-' + f.id + ' input[value=accept]'); if (r) { r.checked = true; r.dispatchEvent(new Event('change')); }
+      }
+    });
+    save(); refresh();
+  });
+
+  function exportObj() {
+    var decisions = [];
+    DATA.findings.forEach(function (f) {
+      var d = state.d[f.id]; if (!d || !d.decision) return;
+      if ((d.decision === 'correct' || d.decision === 'answer') && !String(d.text || '').trim()) return;
+      decisions.push({ id:f.id, decision:d.decision, text:(d.text || '').trim() || undefined });
+    });
+    return { version:1, project:DATA.project, findings_hash:DATA.findings_hash, reviewer:(state.reviewer || '').trim(), decided_at:new Date().toISOString(), decisions:decisions };
+  }
+  function check() {
+    var o = exportObj();
+    if (!o.reviewer) { toast('Add your name first.', true); rev.focus(); return null; }
+    var open = DATA.findings.length - o.decisions.length;
+    if (open) toast(open + ' item(s) still undecided or missing text. They will stay open.', true);
+    return o;
+  }
+  function toast(msg, warn) { var t = document.getElementById('toast'); t.className = warn ? 'warn' : 'toast'; t.textContent = msg; }
+  document.getElementById('download').addEventListener('click', function () {
+    var o = check(); if (!o) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 2)], { type:'application/json' }));
+    a.download = 'onboarding-decisions.json'; document.body.appendChild(a); a.click(); a.remove();
+    if (!document.getElementById('toast').className.includes('warn')) toast('Downloaded. Now run: make ai-onboard-import && make ai-onboard-apply');
+  });
+  function copy(text, ok) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(ok); }, function () { fallback(text, ok); });
+    else fallback(text, ok);
+  }
+  function fallback(text, ok) { var t = el('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast(ok); } catch (e) { toast('Copy failed; use Download.', true); } t.remove(); }
+  document.getElementById('copy').addEventListener('click', function () { var o = check(); if (o) copy(JSON.stringify(o, null, 2), 'Decisions copied.'); });
+  document.getElementById('copyMsg').addEventListener('click', function () {
+    var o = check(); if (!o) return;
+    var n = { accept:0, reject:0, correct:0, answer:0, unknown:0 }; o.decisions.forEach(function (d) { n[d.decision]++; });
+    copy('Onboarding review for ' + DATA.project + ' is done by ' + o.reviewer + ': ' + n.accept + ' correct, ' + n.correct + ' fixed, ' + n.reject + ' wrong, ' +
+      n.answer + ' answered, ' + n.unknown + " don't know. Decisions are imported and applied (make ai-onboard-import && make ai-onboard-apply). Please run /confirm.", 'Message copied. Paste it to the agent.');
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

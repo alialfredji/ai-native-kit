@@ -3,6 +3,7 @@
 // or required checks missing from the report => exit 1. Schema validity is not truth.
 // Usage: node ai/scripts/validate-review.mjs <report.json> --commit <sha> [--required a,b]
 import { readFileSync } from 'node:fs';
+import { isMain } from './lib/main.mjs';
 
 const SEVERITIES = ['important', 'nit', 'question'];
 const STATUSES = ['complete', 'incomplete', 'needs_context'];
@@ -46,4 +47,4 @@ function main() {
   process.exit(imp ? 2 : 0);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (isMain(import.meta.url)) main();

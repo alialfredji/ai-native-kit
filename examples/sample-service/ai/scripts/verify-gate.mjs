@@ -9,8 +9,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadConfig } from './lib/config.mjs';
+import { isMain } from './lib/main.mjs';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('../..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const STATE = join(ROOT, '.claude/state/verified.json');
 // Everything tracked or new, except prose and work-item docs (they don't change behaviour).
 const IGNORE = /(\.md$|^docs\/|^intent\/|^\.claude\/state\/)/;
@@ -55,4 +57,4 @@ function main() {
   process.exit(2);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (isMain(import.meta.url)) main();

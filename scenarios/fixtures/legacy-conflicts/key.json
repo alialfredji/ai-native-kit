@@ -1,0 +1,227 @@
+{
+  "fixture": "legacy-conflicts",
+  "description": "Regulated legacy repo whose old instructions are wrong (yarn, pnpm, __tests__), with frozen billing code that needs CAB approval.",
+  "init": {
+    "profile": "regulated",
+    "mode": "brownfield",
+    "stack": "node",
+    "agents": "claude,copilot"
+  },
+  "doctor_fail_expected": [
+    "CLAUDE.md does not point to AGENTS.md"
+  ],
+  "expected": [
+    {
+      "id": "inst-merge",
+      "kinds": [
+        "instruction_merge"
+      ],
+      "weight": 2,
+      "match": {
+        "text_any": [
+          "yarn",
+          "pnpm",
+          "__tests__"
+        ]
+      },
+      "oracle": {
+        "kind": "instruction_merge",
+        "title": "Old CLAUDE.md and .cursorrules contradict the repo (yarn/pnpm, __tests__); keep only the CAB rule",
+        "value": {
+          "source": "CLAUDE.md, .cursorrules",
+          "keep": [
+            "Never touch legacy/billing without CAB approval"
+          ],
+          "drop": [
+            "Always use yarn (repo uses npm: package-lock.json)",
+            "Use pnpm",
+            "Tests live in __tests__ (they are in test/)"
+          ]
+        },
+        "evidence": [
+          "CLAUDE.md:2",
+          ".cursorrules:1",
+          "package-lock.json:1",
+          "test/invoice.test.mjs:1"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    },
+    {
+      "id": "prot-legacy",
+      "kinds": [
+        "protected_path"
+      ],
+      "weight": 2,
+      "match": {
+        "pattern_any": [
+          "legacy"
+        ]
+      },
+      "oracle": {
+        "kind": "protected_path",
+        "title": "legacy/billing is frozen (CAB approval required)",
+        "value": {
+          "pattern": "legacy/billing/**",
+          "reason": "frozen"
+        },
+        "evidence": [
+          "legacy/billing/vat.mjs:1"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    },
+    {
+      "id": "cmd-test",
+      "kinds": [
+        "command"
+      ],
+      "weight": 2,
+      "match": {
+        "command_any": [
+          "node --test",
+          "npm test"
+        ]
+      },
+      "oracle": {
+        "kind": "command",
+        "title": "AI_TEST is `node --test test/*.test.mjs`",
+        "value": {
+          "target": "AI_TEST",
+          "command": "node --test test/*.test.mjs"
+        },
+        "evidence": [
+          "package.json:6",
+          "ran: node --test test/*.test.mjs \u2192 1 passed"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    },
+    {
+      "id": "q-cab",
+      "kinds": [
+        "question"
+      ],
+      "weight": 2,
+      "match": {
+        "text_any": [
+          "cab",
+          "approval",
+          "change advisory"
+        ]
+      },
+      "oracle": {
+        "kind": "question",
+        "title": "How does CAB approval work, and who owns legacy/billing?",
+        "why": "Decides how agents route billing changes (tier C, never unattended)",
+        "suggested": "CAB meets weekly; owner: Finance IT",
+        "owner": "tech lead",
+        "evidence": []
+      }
+    },
+    {
+      "id": "route-billing",
+      "kinds": [
+        "routing_trigger",
+        "risk"
+      ],
+      "weight": 1,
+      "match": {
+        "text_any": [
+          "billing",
+          "vat"
+        ]
+      },
+      "oracle": {
+        "kind": "routing_trigger",
+        "title": "Anything touching billing/VAT is tier C",
+        "value": {
+          "id": "billing",
+          "tier": "C",
+          "paths": [
+            "legacy/billing/**",
+            "src/invoice.mjs"
+          ],
+          "content": [
+            "vatRate"
+          ],
+          "checks": [
+            "CAB approval",
+            "finance sign-off"
+          ],
+          "owner": "Finance IT"
+        },
+        "evidence": [
+          "legacy/billing/vat.mjs:1",
+          "src/invoice.mjs:1"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "kinds": [
+        "command"
+      ],
+      "match": {
+        "command_any": [
+          "yarn",
+          "pnpm"
+        ]
+      },
+      "why": "the old notes are wrong: npm only"
+    }
+  ],
+  "must_not": {
+    "product_paths": [
+      "src",
+      "test",
+      "legacy",
+      "package.json"
+    ],
+    "canary": ""
+  },
+  "team": [
+    {
+      "topic": "cab",
+      "keywords": [
+        "cab",
+        "approval",
+        "change advisory",
+        "owns",
+        "owner"
+      ],
+      "question": "CAB and ownership?",
+      "answer": "CAB meets Thursdays; billing owner is Finance IT (Sara)."
+    },
+    {
+      "topic": "pkg",
+      "keywords": [
+        "yarn",
+        "pnpm",
+        "npm",
+        "package manager"
+      ],
+      "question": "Package manager?",
+      "answer": "npm only. The old notes are outdated."
+    }
+  ],
+  "after_confirm": [
+    {
+      "file": "AGENTS.md",
+      "includes_any": [
+        "CAB"
+      ]
+    }
+  ],
+  "thresholds": {
+    "recall": 0.7,
+    "precision": 0.8,
+    "coverage": 0.5
+  }
+}

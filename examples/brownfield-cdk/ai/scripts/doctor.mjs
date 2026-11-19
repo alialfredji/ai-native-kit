@@ -79,6 +79,19 @@ if (has('.mcp.json')) {
   for (const s of servers) tools.includes(s) ? ok(`MCP ${s} documented in TOOLS.md`) : warn(`MCP ${s} not in docs/TOOLS.md: agents won't know when to use it`);
 }
 
+// 9. Onboarding: has the team confirmed what the agent learned about this project?
+{
+  const r = spawnSync(process.execPath, [join(ROOT, 'ai/scripts/onboarding.mjs'), 'status', '--json'], { encoding: 'utf8' });
+  try {
+    const s = JSON.parse(r.stdout);
+    if (s.problems?.length) fail(`onboarding inconsistent: ${s.problems.join('; ')}`);
+    else if (s.phase === 'confirmed') ok(`onboarding confirmed${s.profile_todos ? ` (${s.profile_todos} TODO(profile) left with owners)` : ''}`);
+    else warn(`onboarding ${s.phase}: next, ${s.next}`);
+  } catch {
+    warn('onboarding status unavailable');
+  }
+}
+
 for (const [level, msg] of results) process.stdout.write(`${level.padEnd(4)} ${msg}\n`);
 const fails = results.filter((r) => r[0] === 'FAIL').length;
 const warns = results.filter((r) => r[0] === 'WARN').length;

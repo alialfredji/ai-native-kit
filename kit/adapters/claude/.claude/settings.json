@@ -46,7 +46,10 @@
       "Bash(gh pr view:*)",
       "Bash(gh pr checks:*)",
       "Bash(gh pr diff:*)",
-      "Bash(gh run view:*)"
+      "Bash(gh run view:*)",
+      "Bash(make ai-onboard-status)",
+      "Bash(make ai-onboard-render)",
+      "Bash(make ai-onboard-check)"
     ],
     "ask": [
       "Bash(git push:*)",

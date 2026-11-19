@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Team decisions on onboarding findings (exported from onboarding/review.html)",
+  "type": "object",
+  "required": ["version", "findings_hash", "reviewer", "decisions"],
+  "properties": {
+    "version": { "const": 1 },
+    "project": { "type": "string" },
+    "findings_hash": { "type": "string", "description": "sha256 of onboarding/findings.json the team reviewed; stale decisions are refused" },
+    "reviewer": { "type": "string", "minLength": 1 },
+    "decided_at": { "type": "string" },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "decision"],
+        "properties": {
+          "id": { "type": "string" },
+          "decision": { "enum": ["accept", "reject", "correct", "answer", "unknown"] },
+          "text": { "type": "string", "description": "correction or answer" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}

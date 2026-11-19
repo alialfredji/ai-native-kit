@@ -1,0 +1,39 @@
+# Live onboarding scenarios: real agent runs against the fixture repos, graded against answer keys.
+# Costs API calls, so manual only. Deterministic scenarios run in kit-ci on every change.
+name: scenarios-live
+on:
+  workflow_dispatch:
+    inputs:
+      trials: { description: "Trials per scenario (outputs vary; 3 is a good minimum)", default: "3" }
+      team: { description: "Who answers the review: oracle (deterministic) or llm (a model playing the team)", default: "oracle" }
+      only: { description: "Scenario ids, comma separated (empty = all live scenarios)", default: "" }
+permissions: {}
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions: { contents: read }
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22 }
+      - run: npm install -g @anthropic-ai/claude-code@2.1.326
+      - run: git config --global user.email ci@kit && git config --global user.name kit-ci
+      - name: validate inputs
+        env: { TRIALS: "${{ inputs.trials }}", TEAM: "${{ inputs.team }}", ONLY: "${{ inputs.only }}" }
+        run: |
+          [[ "$TRIALS" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$TEAM" == oracle || "$TEAM" == llm ]] || exit 1
+          [[ -z "$ONLY" || "$ONLY" =~ ^S[0-9]+(,S[0-9]+)*$ ]] || exit 1
+      - name: run live scenarios
+        env: { TRIALS: "${{ inputs.trials }}", TEAM: "${{ inputs.team }}", ONLY: "${{ inputs.only }}" }
+        run: node scenarios/run.mjs --live --trials "$TRIALS" --team "$TEAM" ${ONLY:+--only "$ONLY"} || true
+      - name: summary
+        if: always()
+        run: cat out/scenarios/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with: { name: scenario-results, path: out/scenarios }

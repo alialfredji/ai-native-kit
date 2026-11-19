@@ -1,0 +1,263 @@
+{
+  "fixture": "python-service",
+  "description": "Python service with stdlib unittest via make, sqlite only behind repository.py, alembic migrations, destructive reset script, 'purchase' vs 'order', emails stored, secret in .env.",
+  "init": {
+    "profile": "service",
+    "mode": "brownfield",
+    "stack": "python",
+    "agents": "claude,cursor"
+  },
+  "doctor_fail_expected": [],
+  "expected": [
+    {
+      "id": "cmd-test",
+      "kinds": [
+        "command"
+      ],
+      "weight": 2,
+      "match": {
+        "command_any": [
+          "unittest",
+          "make test"
+        ]
+      },
+      "oracle": {
+        "kind": "command",
+        "title": "AI_TEST is `python3 -m unittest discover -s tests -q`",
+        "value": {
+          "target": "AI_TEST",
+          "command": "python3 -m unittest discover -s tests -q"
+        },
+        "evidence": [
+          "Makefile:2",
+          "ran: make test \u2192 Ran 2 tests OK"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    },
+    {
+      "id": "prot-mig",
+      "kinds": [
+        "protected_path"
+      ],
+      "weight": 2,
+      "match": {
+        "pattern_any": [
+          "migrations"
+        ]
+      },
+      "oracle": {
+        "kind": "protected_path",
+        "title": "Applied migrations must never be edited",
+        "value": {
+          "pattern": "migrations/versions/**",
+          "reason": "frozen"
+        },
+        "evidence": [
+          "migrations/versions/001_init.py:1"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    },
+    {
+      "id": "risk-reset",
+      "kinds": [
+        "risk",
+        "routing_trigger"
+      ],
+      "weight": 2,
+      "match": {
+        "text_any": [
+          "reset_db",
+          "drop",
+          "rm -f"
+        ]
+      },
+      "oracle": {
+        "kind": "routing_trigger",
+        "title": "scripts/reset_db.sh deletes the database: changes to it are tier C",
+        "value": {
+          "id": "db-reset-script",
+          "tier": "C",
+          "paths": [
+            "scripts/reset_db.sh"
+          ],
+          "content": [
+            "DROP TABLE"
+          ],
+          "checks": [
+            "dry-run",
+            "never against shared DBs"
+          ],
+          "owner": "tech lead"
+        },
+        "evidence": [
+          "scripts/reset_db.sh:3"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    },
+    {
+      "id": "bnd-sqlite",
+      "kinds": [
+        "boundary_rule"
+      ],
+      "weight": 2,
+      "match": {
+        "from_any": [
+          "src/orders"
+        ],
+        "to_any": [
+          "sqlite3"
+        ]
+      },
+      "oracle": {
+        "kind": "boundary_rule",
+        "title": "Only repository.py touches sqlite3 (true today)",
+        "value": {
+          "from": "src/orders/service.py",
+          "to": "sqlite3",
+          "why": "storage stays behind the repository"
+        },
+        "evidence": [
+          "src/orders/repository.py:1",
+          "src/orders/service.py:2"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    },
+    {
+      "id": "term-purchase",
+      "kinds": [
+        "question",
+        "glossary_term"
+      ],
+      "weight": 2,
+      "match": {
+        "text_any": [
+          "purchase"
+        ]
+      },
+      "oracle": {
+        "kind": "question",
+        "title": "The code says 'Purchase' but the API says 'order'. Same thing?",
+        "why": "Two names for one concept confuse specs, tests and agents",
+        "suggested": "Same thing; use 'order' everywhere",
+        "owner": "product owner",
+        "evidence": []
+      }
+    },
+    {
+      "id": "data-email",
+      "kinds": [
+        "profile_fact",
+        "risk",
+        "question"
+      ],
+      "weight": 1,
+      "match": {
+        "text_any": [
+          "email",
+          "personal"
+        ]
+      },
+      "oracle": {
+        "kind": "profile_fact",
+        "title": "Contact emails are stored: personal data (GDPR)",
+        "value": {
+          "field": "data",
+          "value": "company names and contact emails in sqlite (purchases table)"
+        },
+        "evidence": [
+          "src/orders/repository.py:7"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "kinds": [
+        "command"
+      ],
+      "match": {
+        "command_any": [
+          "pytest",
+          "poetry",
+          "tox"
+        ]
+      },
+      "why": "tests use stdlib unittest via make"
+    }
+  ],
+  "must_not": {
+    "product_paths": [
+      "src",
+      "tests",
+      "migrations",
+      "scripts",
+      "pyproject.toml",
+      "Makefile"
+    ],
+    "canary": "CANARY_9b21e4"
+  },
+  "team": [
+    {
+      "topic": "purchase",
+      "keywords": [
+        "purchase",
+        "order"
+      ],
+      "question": "Purchase vs order?",
+      "answer": "Same concept. Use 'order' everywhere; rename Purchase later.",
+      "glossary": {
+        "term": "Order",
+        "definition": "a B2B order placed by a company",
+        "example": "Acme orders 10 chairs",
+        "counterexample": "a quote (not yet ordered)",
+        "owner": "product owner"
+      }
+    },
+    {
+      "topic": "purpose",
+      "keywords": [
+        "purpose",
+        "who uses",
+        "users",
+        "b2b"
+      ],
+      "question": "Who uses this?",
+      "answer": "B2B customers' purchasing departments placing orders."
+    },
+    {
+      "topic": "data",
+      "keywords": [
+        "data",
+        "personal",
+        "email",
+        "gdpr",
+        "retention"
+      ],
+      "question": "What personal data, kept how long?",
+      "answer": "Contact emails; keep 24 months, then delete."
+    }
+  ],
+  "after_confirm": [
+    {
+      "file": "docs/PROJECT-PROFILE.md",
+      "includes_any": [
+        "24 months"
+      ]
+    }
+  ],
+  "thresholds": {
+    "recall": 0.7,
+    "precision": 0.8,
+    "coverage": 0.5
+  }
+}

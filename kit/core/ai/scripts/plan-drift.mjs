@@ -11,6 +11,7 @@ import { ROOT, findWork, plannedFiles, matchesPlanned, planFileFor } from './lib
 
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' }).trim();
 import { loadConfig } from './lib/config.mjs';
+import { isMain } from './lib/main.mjs';
 const CODE = new RegExp(process.env.AI_CODE_DIRS ?? loadConfig(ROOT).code_dirs);
 
 export function check(files, message) {
@@ -54,4 +55,4 @@ function main() {
   process.stdout.write('plan-drift ok\n');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (isMain(import.meta.url)) main();

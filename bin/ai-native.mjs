@@ -13,8 +13,10 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSy
 import { join, dirname, relative, basename, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const KIT = resolve(new URL('../kit', import.meta.url).pathname);
+const KIT = resolve(fileURLToPath(new URL('../kit', import.meta.url)));
 const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 const AGENTS = ['claude', 'codex', 'cursor', 'copilot'];
 const list = (d) => readdirSync(join(KIT, d)).map((f) => f.replace(/\.json$/, ''));
@@ -289,7 +291,9 @@ function main() {
   }
   if (cmd !== 'init' || !dir) usage();
   const target = resolve(dir);
-  const looksExisting = existsSync(target) && readdirSync(target).filter((n) => n !== '.git').length > 0;
+  // A folder with only a README/LICENSE/.gitignore is still a new project.
+  const TRIVIAL = /^(\.git|\.gitignore|\.gitattributes|\.editorconfig|README(\..*)?|LICENSE(\..*)?)$/i;
+  const looksExisting = existsSync(target) && readdirSync(target).some((n) => !TRIVIAL.test(n));
   const prev = readManifest(target)?.options ?? {};
   const opts = {
     dir,
@@ -326,4 +330,5 @@ function main() {
   );
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+const isMain = () => { try { return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1] || ''); } catch { return false; } };
+if (isMain()) main();

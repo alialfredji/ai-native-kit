@@ -46,7 +46,10 @@
       "Bash(gh pr view:*)",
       "Bash(gh pr checks:*)",
       "Bash(gh pr diff:*)",
-      "Bash(gh run view:*)"
+      "Bash(gh run view:*)",
+      "Bash(make -f ai/ai.mk ai-onboard-status)",
+      "Bash(make -f ai/ai.mk ai-onboard-render)",
+      "Bash(make -f ai/ai.mk ai-onboard-check)"
     ],
     "ask": [
       "Bash(git push:*)",
@@ -89,6 +92,10 @@
       "Write(./.mcp.json)",
       "Edit(./REVIEW.md)",
       "Write(./REVIEW.md)",
+      "Edit(./onboarding/decisions.json)",
+      "Write(./onboarding/decisions.json)",
+      "Edit(./onboarding/applied.json)",
+      "Write(./onboarding/applied.json)",
       "Edit(./managed-settings/**)",
       "Write(./managed-settings/**)"
     ]

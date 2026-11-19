@@ -1,23 +1,23 @@
 ---
-description: Brownfield start. Map the codebase, verify real commands, draft the profile, protect hotspots. Changes no product code
+description: Existing project. Scan code, run real commands, ask the team what only they know; output a review page. Changes no product code
 argument-hint: [area to focus on]
 ---
-Existing codebase. Focus: $ARGUMENTS (default: whole repo). **Do not change product code in this command.**
+Use the `project-onboarding` skill. Focus: $ARGUMENTS (default: whole repo). **Change no product code, tests or policy.**
 
-1. **Commands that actually work**: find build/test/lint/run commands (package.json, Makefile, CI files, README).
-   Run each; record exact command, runtime and healthy output. Put them in `ai/stack.mk`. Anything broken goes in
-   the report, not fixed silently.
+1. **Commands**: find build/test/lint/run commands (package.json, Makefile, CI files, README, pyproject). Run each
+   (time-boxed). Working ones → `command` findings with the run output as evidence. Failing ones → `broken_command`.
 2. **Map** (delegate digging to `researcher`): entry points, modules, where business rules live, data stores,
-   external services, generated and vendored code. Cite files. Observed vs inferred.
-3. **Hotspots**: `make -f ai/ai.mk ai-hotspots`. Top 5 by churn × size become candidates for characterisation tests.
-4. **Protected paths**: propose entries for `ai/policy/protected-paths.txt` (generated, vendored, frozen legacy)
-   and rules for `ai/policy/boundaries.json` that the code already obeys. A human applies them (guardrails).
-5. **Profile**: draft `docs/PROJECT-PROFILE.md` from evidence. Every unknown keeps `TODO(profile)` + who can answer.
-6. **Glossary**: list terms used inconsistently across code, docs and tickets (two meanings = open term).
-7. **Existing instructions**: if there was an old CLAUDE.md / AGENTS.md / .cursorrules, merge the true parts into
-   AGENTS.md, drop stale and duplicate lines, list what you removed and why. Check `.ai-native/incoming/` for kit
-   files that were not written because yours existed, and propose a merge.
-8. **Characterisation plan**: for the top 3 risky paths, the external behaviour to pin with tests before anyone
-   refactors (preserve intended behaviour; list known defects separately).
-9. Report: commands table, map, hotspots, proposed protected paths/boundaries, profile unknowns, glossary
-   conflicts, instruction merges, characterisation plan. Then `make -f ai/ai.mk ai-doctor`.
+   external services. → one `architecture` finding + `profile_fact` findings (boundaries, data) with file evidence.
+3. **Protect**: generated, vendored and frozen code (headers like "generated", "DO NOT EDIT", vendor dirs, build
+   output) → `protected_path` findings.
+4. **Boundaries the code already obeys** (e.g. domain never imports http) → `boundary_rule`. Verify by grep; cite it.
+5. **Risk**: `make -f ai/ai.mk ai-hotspots` → top `hotspot`s; dangerous scripts/targets
+   (deploy, delete, migrate) → `risk` or `routing_trigger`.
+6. **Words**: terms used inconsistently across code/docs → `glossary_term` (if clear) or `question` (if not).
+   Rules the code enforces that look like invariants → `invariant`.
+7. **Old instructions** (CLAUDE.md, .cursorrules, AGENTS.md, files in `.ai-native/incoming/`) → `instruction_merge`
+   listing what to keep and drop, with the conflicts you saw.
+8. **Questions** for what only people know (skill section "Questions").
+9. Write `onboarding/findings.json`, run `make -f ai/ai.mk ai-onboard-render` (fix any validation error it reports), and tell the
+   human: open `onboarding/review.html`, decide every card, download, run `make -f ai/ai.mk ai-onboard-import && make -f ai/ai.mk ai-onboard-apply`,
+   then `/confirm`. Report counts per kind and anything you could not determine.

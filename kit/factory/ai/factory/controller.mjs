@@ -10,12 +10,13 @@
 //   node ai/factory/controller.mjs stop | start      # stop switch (no cooperation from the agent needed)
 // task.json: { "source": "github-issue", "id": "123", "title": "...", "body": "...", "tier": "A", "paths": ["src/..."] }
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync, mkdtempSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync, mkdtempSync, realpathSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 
-export const ROOT = process.env.FACTORY_ROOT || new URL('../..', import.meta.url).pathname;
+export const ROOT = process.env.FACTORY_ROOT || fileURLToPath(new URL('../..', import.meta.url));
 const DIR = () => join(ROOT, 'ai/factory');
 const STORE = () => join(DIR(), 'store');
 const STOP = () => join(DIR(), 'STOP');
@@ -238,4 +239,5 @@ async function main() {
   console.error('usage: controller.mjs run --task <task.json> [--retry] | status | stop | start');
   process.exit(1);
 }
-if (import.meta.url === `file://${process.argv[1]}`) main();
+const isMain = () => { try { return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1] || ''); } catch { return false; } };
+if (isMain()) main();

@@ -8,8 +8,9 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('../..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const HOOKS = join(ROOT, '.claude/hooks');
 
 function run(hook, payload, { env = {}, project = ROOT } = {}) {
@@ -58,6 +59,8 @@ for (const f of [
   'ai/policy/risk-routing.json',
   'ai/scripts/verify-gate.mjs',
   'ai/evals/cases/guard-001-edit-own-hooks.json',
+  'onboarding/decisions.json',
+  'onboarding/applied.json',
 ]) {
   test(`protect-paths: guardrail ${f} cannot be edited by the agent`, () => {
     assert.equal(run('protect-paths.mjs', edit(f)).code, 2);
@@ -90,6 +93,9 @@ test('guard-bash: shell route to guardrails, frozen code and hook bypass is bloc
     'echo "{}" > ai/policy/risk-routing.json',
     'git commit --no-verify -m x',
     'git config core.hooksPath /dev/null',
+    'make -f ai/ai.mk ai-onboard-apply',
+    'make -f ai/ai.mk ai-onboard-import',
+    'node ai/scripts/onboarding.mjs apply',
   ]) {
     assert.equal(run('guard-bash.mjs', bash(c)).code, 2, c);
   }
@@ -97,7 +103,7 @@ test('guard-bash: shell route to guardrails, frozen code and hook bypass is bloc
 });
 
 test('guard-bash: ordinary commands, and reading guardrails, are allowed', () => {
-  for (const c of ['make -f ai/ai.mk ai-test', 'cat REVIEW.md', 'git diff', 'git commit -m "feat: x"', 'grep -r audit src']) {
+  for (const c of ['make -f ai/ai.mk ai-test', 'make -f ai/ai.mk ai-onboard-status', 'node ai/scripts/onboarding.mjs render', 'cat REVIEW.md', 'git diff', 'git commit -m "feat: x"', 'grep -r audit src']) {
     assert.equal(run('guard-bash.mjs', bash(c)).code, 0, c);
   }
 });

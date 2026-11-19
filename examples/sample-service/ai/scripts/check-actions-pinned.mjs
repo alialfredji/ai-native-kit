@@ -2,8 +2,9 @@
 // A tag (v4) can be moved to malicious code; a SHA cannot. Keep the tag in a trailing comment.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const dir = new URL('../../.github/workflows/', import.meta.url).pathname;
+const dir = fileURLToPath(new URL('../../.github/workflows/', import.meta.url));
 const problems = [];
 for (const f of readdirSync(dir).filter((n) => /\.ya?ml$/.test(n))) {
   readFileSync(join(dir, f), 'utf8').split('\n').forEach((line, i) => {

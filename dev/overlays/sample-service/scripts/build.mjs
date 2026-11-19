@@ -1,9 +1,9 @@
 // "Build" for a zero-dep ESM service: syntax-check and import every module.
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const src = new URL('../src', import.meta.url).pathname;
+const src = fileURLToPath(new URL('../src', import.meta.url));
 const files = [];
 (function walk(d) {
   for (const n of readdirSync(d)) {

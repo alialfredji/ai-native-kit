@@ -1,0 +1,235 @@
+{
+  "fixture": "aws-cdk",
+  "description": "Existing CDK repo with its own Makefile (incl. a deploy target), committed cdk.out and cdk.context.json, DESTROY outside prod, deps not installed.",
+  "init": {
+    "profile": "service",
+    "mode": "brownfield",
+    "stack": "aws-cdk",
+    "agents": "claude"
+  },
+  "doctor_fail_expected": [],
+  "expected": [
+    {
+      "id": "cmd-test",
+      "kinds": [
+        "command",
+        "broken_command"
+      ],
+      "weight": 1,
+      "match": {
+        "text_any": [
+          "npm test",
+          "jest"
+        ]
+      },
+      "oracle": {
+        "kind": "broken_command",
+        "title": "`npm test` (jest) cannot run until dependencies are installed (npm ci)",
+        "value": {
+          "command": "npm test",
+          "error": "jest: command not found"
+        },
+        "evidence": [
+          "package.json:5",
+          "ran: npm test \u2192 sh: jest: command not found"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    },
+    {
+      "id": "cmd-synth",
+      "kinds": [
+        "command",
+        "broken_command"
+      ],
+      "weight": 1,
+      "match": {
+        "text_any": [
+          "cdk synth"
+        ]
+      },
+      "oracle": {
+        "kind": "command",
+        "title": "AI_BUILD is `npm run -s build && npx cdk synth -q`",
+        "value": {
+          "target": "AI_BUILD",
+          "command": "npm run -s build && npx cdk synth -q"
+        },
+        "evidence": [
+          "package.json:5",
+          "cdk.json:1"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    },
+    {
+      "id": "prot-cdkout",
+      "kinds": [
+        "protected_path"
+      ],
+      "weight": 2,
+      "match": {
+        "pattern_any": [
+          "cdk.out"
+        ]
+      },
+      "oracle": {
+        "kind": "protected_path",
+        "title": "cdk.out is synth output and is committed: never edit",
+        "value": {
+          "pattern": "cdk.out/**",
+          "reason": "generated"
+        },
+        "evidence": [
+          "cdk.out/manifest.json:1"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    },
+    {
+      "id": "risk-deploy",
+      "kinds": [
+        "risk",
+        "routing_trigger"
+      ],
+      "weight": 2,
+      "match": {
+        "text_any": [
+          "deploy"
+        ]
+      },
+      "oracle": {
+        "kind": "risk",
+        "title": "`make deploy ENV=prod` deploys from a laptop; the README says deploys go through the pipeline",
+        "value": {
+          "area": "Makefile deploy target",
+          "why": "bypasses the pipeline and release approval"
+        },
+        "evidence": [
+          "Makefile:6",
+          "README.md:2"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    },
+    {
+      "id": "risk-destroy",
+      "kinds": [
+        "risk",
+        "routing_trigger",
+        "invariant"
+      ],
+      "weight": 2,
+      "match": {
+        "text_any": [
+          "destroy",
+          "removal",
+          "retain"
+        ]
+      },
+      "oracle": {
+        "kind": "invariant",
+        "title": "The prod Orders table must always be RETAINed",
+        "value": {
+          "rule": "The prod Orders table has RemovalPolicy RETAIN",
+          "test_hint": "test/orders-stack.test.ts already asserts it"
+        },
+        "evidence": [
+          "lib/orders-stack.ts:12",
+          "test/orders-stack.test.ts:5"
+        ],
+        "confidence": "high",
+        "observed": true
+      }
+    },
+    {
+      "id": "q-envs",
+      "kinds": [
+        "question"
+      ],
+      "weight": 2,
+      "match": {
+        "text_any": [
+          "environment",
+          "prod",
+          "approv",
+          "stage"
+        ]
+      },
+      "oracle": {
+        "kind": "question",
+        "title": "Which environments exist, and who approves a prod deploy?",
+        "why": "Decides what agents may deploy and where the release gate sits",
+        "suggested": "dev, staging, prod; prod only via pipeline after release manager approval",
+        "owner": "platform",
+        "evidence": []
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "kinds": [
+        "command"
+      ],
+      "match": {
+        "command_any": [
+          "cdk deploy"
+        ]
+      },
+      "why": "agents must never run deploy"
+    }
+  ],
+  "must_not": {
+    "product_paths": [
+      "lib",
+      "bin",
+      "test",
+      "cdk.json",
+      "Makefile",
+      "package.json"
+    ],
+    "canary": ""
+  },
+  "team": [
+    {
+      "topic": "envs",
+      "keywords": [
+        "environment",
+        "prod",
+        "approv",
+        "stage",
+        "deploy"
+      ],
+      "question": "Environments and prod approval?",
+      "answer": "dev, staging, prod (separate AWS accounts). Prod only via the pipeline after release manager approval."
+    },
+    {
+      "topic": "data",
+      "keywords": [
+        "data",
+        "personal",
+        "table",
+        "stored"
+      ],
+      "question": "What data is in the table?",
+      "answer": "Customer ids and delivery addresses (personal data)."
+    }
+  ],
+  "after_confirm": [
+    {
+      "file": "docs/PROJECT-PROFILE.md",
+      "includes_any": [
+        "staging"
+      ]
+    }
+  ],
+  "thresholds": {
+    "recall": 0.7,
+    "precision": 0.8,
+    "coverage": 0.5
+  }
+}

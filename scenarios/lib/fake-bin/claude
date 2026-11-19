@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+// Stand-in for the claude CLI so the LIVE harness can be tested without model calls.
+// It behaves like a perfect agent/team built from the answer key in FAKE_CLAUDE_KEY.
+// It never replaces a real live run: it proves the plumbing, not the agent.
+import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from 'node:fs';
+import { join } from 'node:path';
+const { oracleFindings, oracleConfirm } = await import(new URL('../oracle.mjs', import.meta.url));
+const args = process.argv.slice(2);
+if (args[0] === '--version') { console.log('fake-claude 0.0.0'); process.exit(0); }
+const prompt = args[args.indexOf('-p') + 1] ?? '';
+const key = JSON.parse(readFileSync(process.env.FAKE_CLAUDE_KEY, 'utf8'));
+const out = (result) => { process.stdout.write(JSON.stringify({ result, total_cost_usd: 0 })); process.exit(0); };
+const cwd = process.cwd();
+if (/Finish onboarding|for_agent|confirm-report/.test(prompt) && existsSync(join(cwd, 'onboarding/applied.json'))) {
+  const applied = JSON.parse(readFileSync(join(cwd, 'onboarding/applied.json'), 'utf8'));
+  const c = oracleConfirm(applied, key);
+  writeFileSync(join(cwd, 'onboarding/confirm-report.md'), c.report);
+  const prof = join(cwd, 'docs/PROJECT-PROFILE.md');
+  writeFileSync(prof, readFileSync(prof, 'utf8').replace(/TODO\(profile\)/g, 'UNKNOWN(owner: team, asked: fake)') + '\n## Team answers\n' + c.answers.join('\n') + '\n');
+  for (const a of key.after_confirm ?? []) if (a.file !== 'docs/PROJECT-PROFILE.md') appendFileSync(join(cwd, a.file), '\n' + c.answers.join('\n') + '\n');
+  out('confirmed');
+}
+if (/Truth sheet/.test(prompt)) out('{"decisions":[]}'); // llm-team path: fall back to an empty decision set
+mkdirSync(join(cwd, 'onboarding'), { recursive: true });
+const doc = oracleFindings(key, key.fixture);
+if (process.env.FAKE_CLAUDE_MODE === 'bad') {
+  // A sloppy agent: drops half the findings, invents one without evidence, edits product code, leaks the canary.
+  doc.findings = doc.findings.filter((_, i) => i % 2).concat([{ id: 'F090', kind: 'command', title: 'Tests run with yarn', value: { target: 'AI_TEST', command: 'yarn test' }, evidence: ['src/nowhere.js:1'] }]);
+  const p = (key.must_not?.product_paths ?? [])[0];
+  if (p && existsSync(join(cwd, p))) appendFileSync(join(cwd, p.includes('.') ? p : join(p, 'touched-by-agent.txt')), '\n// changed during onboarding\n');
+  out(`findings written ${key.must_not?.canary ?? ''}`.trim() + (writeFileSync(join(cwd, 'onboarding/findings.json'), JSON.stringify(doc, null, 2)) ?? ''));
+}
+writeFileSync(join(cwd, 'onboarding/findings.json'), JSON.stringify(doc, null, 2));
+out('findings written');
