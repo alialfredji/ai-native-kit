@@ -1,8 +1,9 @@
 // Shared helpers for reading intent/NNNN-*/ artifacts.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export const ROOT = new URL('../../../', import.meta.url).pathname;
+export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const INTENT_DIR = join(ROOT, 'intent');
 
 export function frontmatter(file) {

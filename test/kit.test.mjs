@@ -2,11 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, readdirSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, readdirSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'bin/ai-native.mjs');
 const tmp = (p) => mkdtempSync(join(tmpdir(), p));
 const init = (dir, ...args) => execFileSync(process.execPath, [CLI, 'init', dir, ...args], { encoding: 'utf8' });
@@ -120,4 +121,23 @@ test('example sample-service: make verify passes and doctor reports 0 fail', () 
   assert.match(v.stdout, /verify ok/);
   const doc = sh(d, 'node ai/scripts/doctor.mjs');
   assert.equal(doc.status, 0, doc.stdout);
+});
+
+test('scripts run (and fail closed) from a path with a space, reached through a symlink', () => {
+  // Regression: a `file://${argv[1]}` main guard made scripts exit 0 doing nothing on macOS (/var is a
+  // symlink) and in any path with a space. Linux CI never saw it.
+  const base = tmp('sp-');
+  const real = join(base, 'My Projects', 'p');
+  init(real, '--profile', 'script', '--stack', 'node');
+  const link = join(base, 'link');
+  symlinkSync(join(base, 'My Projects'), link);
+  const via = join(link, 'p');
+  const run = (script, ...a) => spawnSync(process.execPath, [join(via, 'ai/scripts', script), ...a], { cwd: via, encoding: 'utf8' });
+  const c = run('classify-change.mjs', '--files', 'src/auth/login.ts', '--json');
+  assert.equal(c.status, 0, c.stderr);
+  assert.equal(JSON.parse(c.stdout).tier, 'C');
+  mkdirSync(join(via, 'onboarding'), { recursive: true });
+  writeFileSync(join(via, 'onboarding/findings.json'), JSON.stringify({ version: 1, project: 'p', findings: [{ id: 'Q001', kind: 'question', title: 'q' }] }));
+  const v = run('onboarding.mjs', 'validate');
+  assert.equal(v.status, 1, 'invalid findings must fail, not silently pass');
 });

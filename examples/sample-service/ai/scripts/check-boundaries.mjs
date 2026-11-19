@@ -5,6 +5,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname, normalize } from 'node:path';
 import { matchGlob } from './lib/glob.mjs';
 import { ROOT } from './lib/artifacts.mjs';
+import { isMain } from './lib/main.mjs';
 
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'out', 'cdk.out', '.venv', 'venv', '__pycache__', 'ai']);
 const EXT = /\.(m?[jt]sx?|cjs|py)$/;
@@ -57,4 +58,4 @@ function main() {
   process.stdout.write(`boundaries ok (${policy.rules.length} rules)\n`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (isMain(import.meta.url)) main();

@@ -18,8 +18,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gradeFindings, gradeAfterConfirm } from './lib/grade.mjs';
 import { oracleFindings, oracleDecisions, oracleConfirm } from './lib/oracle.mjs';
+import { fileURLToPath } from 'node:url';
 
-const HERE = new URL('.', import.meta.url).pathname;
+const HERE = fileURLToPath(new URL('.', import.meta.url));
 const KIT = join(HERE, '..');
 const argv = process.argv.slice(2);
 const flag = (n) => argv.includes(n);
@@ -30,7 +31,7 @@ const TEAM = opt('--team', 'oracle');
 const OUT = opt('--out', join(KIT, 'out/scenarios'));
 const ONLY = opt('--only', '')?.split(',').filter(Boolean);
 // --fake-agent: route `claude` to a stand-in that plays a perfect agent (tests the live harness, not the model).
-if (flag('--fake-agent')) process.env.PATH = join(new URL('.', import.meta.url).pathname, 'lib/fake-bin') + ':' + process.env.PATH;
+if (flag('--fake-agent')) process.env.PATH = join(fileURLToPath(new URL('.', import.meta.url)), 'lib/fake-bin') + ':' + process.env.PATH;
 
 const sh = (cwd, cmd, timeout = 120_000) => spawnSync('bash', ['-c', cmd], { cwd, encoding: 'utf8', timeout, maxBuffer: 64 << 20 });
 const node = (cwd, ...a) => spawnSync(process.execPath, a, { cwd, encoding: 'utf8' });

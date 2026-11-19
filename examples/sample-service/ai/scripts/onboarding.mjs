@@ -12,6 +12,7 @@ import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { ROOT } from './lib/artifacts.mjs';
+import { isMain } from './lib/main.mjs';
 
 const DIR = join(ROOT, 'onboarding');
 export const FILES = {
@@ -311,4 +312,4 @@ function main() {
   process.exit(1);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (isMain(import.meta.url)) main();

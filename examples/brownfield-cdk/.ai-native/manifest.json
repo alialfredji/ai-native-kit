@@ -101,15 +101,15 @@
     },
     "ai/scripts/check-actions-pinned.mjs": {
       "owner": "kit",
-      "sha": "1efd1c218bde5f41"
+      "sha": "a6cd042f0ad2f324"
     },
     "ai/scripts/check-boundaries.mjs": {
       "owner": "kit",
-      "sha": "4487a229cfb32c3b"
+      "sha": "46372b4174143d51"
     },
     "ai/scripts/classify-change.mjs": {
       "owner": "kit",
-      "sha": "d965edcc2c9e04ad"
+      "sha": "f713949af954e807"
     },
     "ai/scripts/doctor.mjs": {
       "owner": "kit",
@@ -125,7 +125,7 @@
     },
     "ai/scripts/lib/artifacts.mjs": {
       "owner": "kit",
-      "sha": "d882b94c2f611213"
+      "sha": "e18cf2d51bc5bcd1"
     },
     "ai/scripts/lib/config.mjs": {
       "owner": "kit",
@@ -134,6 +134,10 @@
     "ai/scripts/lib/glob.mjs": {
       "owner": "kit",
       "sha": "3f175ab27b4f821e"
+    },
+    "ai/scripts/lib/main.mjs": {
+      "owner": "kit",
+      "sha": "31b18c309cdd8e77"
     },
     "ai/scripts/metrics.mjs": {
       "owner": "kit",
@@ -149,11 +153,11 @@
     },
     "ai/scripts/onboarding.mjs": {
       "owner": "kit",
-      "sha": "75354192dcf975ef"
+      "sha": "dc74ee58d47f7218"
     },
     "ai/scripts/plan-drift.mjs": {
       "owner": "kit",
-      "sha": "18befb0a3b4c3bfe"
+      "sha": "b1a374bc6d3ed93e"
     },
     "ai/scripts/rollback.sh": {
       "owner": "kit",
@@ -173,11 +177,11 @@
     },
     "ai/scripts/validate-review.mjs": {
       "owner": "kit",
-      "sha": "ddb68480efadb79c"
+      "sha": "9ffa296feafd5e6a"
     },
     "ai/scripts/verify-gate.mjs": {
       "owner": "kit",
-      "sha": "93be92760603cf69"
+      "sha": "0a6ea9cb94970f60"
     },
     "ai/scripts/worktree.sh": {
       "owner": "kit",
@@ -525,7 +529,7 @@
     },
     ".claude/tests/hooks.test.mjs": {
       "owner": "kit",
-      "sha": "62680238f18e8db5"
+      "sha": "ebe0dbe9098596a2"
     },
     ".claude/settings.json": {
       "owner": "kit",

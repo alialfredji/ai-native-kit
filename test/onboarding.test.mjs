@@ -6,8 +6,9 @@ import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const KIT = new URL('..', import.meta.url).pathname;
+const KIT = fileURLToPath(new URL('..', import.meta.url));
 const sha = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
 function project() {
   const d = join(mkdtempSync(join(tmpdir(), 'ob-')), 'p');

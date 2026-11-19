@@ -3,8 +3,9 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, rmSync, readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const cli = join(ROOT, 'bin/ai-native.mjs');
 const run = (...a) => execFileSync(process.execPath, [cli, ...a], { encoding: 'utf8' });
 const patch = (file, from, to) => {

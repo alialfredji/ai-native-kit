@@ -9,6 +9,9 @@
 - `/onboard` and `/bootstrap` rewritten around findings + questions; new `/confirm`; new skill `project-onboarding`.
 - Doctor reports the onboarding phase; decisions and applied records are guardrails.
 - `docs/ONBOARDING.md`: existing project, new project, joining a team (per role), who does what.
+- **Fix (fail closed)**: scripts no longer exit 0 doing nothing when the project path has a symlink
+  (macOS `/var`, `/tmp`) or a space. Main-module checks compare real paths (`ai/scripts/lib/main.mjs`);
+  `.pathname` replaced by `fileURLToPath`. Regression test installs into `My Projects/` through a symlink.
 - **Scenarios**: 6 fixture repos with answer keys, grader (recall, precision, question coverage, violations),
   oracle team and LLM team, runner with a deterministic matrix (8 scenarios, CI) and live mode (`--live`,
   `--trials`, `--team`), stand-in agent to test the harness, `scenarios-live` workflow.

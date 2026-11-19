@@ -6,8 +6,9 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const KIT = new URL('..', import.meta.url).pathname;
+const KIT = fileURLToPath(new URL('..', import.meta.url));
 const run = (args, env = {}) => spawnSync(process.execPath, [join(KIT, 'scenarios/run.mjs'), ...args], { encoding: 'utf8', env: { ...process.env, ...env }, timeout: 600_000 });
 
 test('deterministic: every scenario passes', () => {
